@@ -1,0 +1,57 @@
+# Packwright
+
+Build **CurseForge modpacks** from a plain-text mod list. Packwright resolves every mod to an **exact pinned file**, writes a lock file, and builds the CurseForge ZIP (`manifest.json` + `modlist.html` + `overrides/`). It **never redistributes third-party jars**: CurseForge downloads them when someone imports the pack.
+
+Pure Python (3.10+), standard library only.
+
+## Why
+- The mod list is one human-edited file; the lock file is generated, so builds are reproducible.
+- Pinned `projectID` + `fileID` for every mod, with optional manual pins.
+- A `check` command catches the mistakes that break or get a pack rejected (a mod missing from the lock, a stray jar in `overrides/`).
+- Your own companion mods can ship in the pack: list a build output pattern in `ownMods` and the jar is added to the ZIP without ever living in your source tree.
+
+## Quick start
+```
+pip install -e .             # from a checkout of this repo
+cd my-pack
+packwright init              # writes packwright.json and pack/mods.txt
+packwright resolve jei jade  # see which file would be locked
+packwright lock              # pack/mods.lock.json
+packwright check
+packwright package           # dist/<slug>-<version>.zip
+```
+
+### Commands
+| Command | What it does |
+|---|---|
+| `init` | Writes a sample `packwright.json` and `pack/mods.txt` (never overwrites). |
+| `resolve <mod...>` | Looks mods up on CurseForge (via the public CFWidget API, no key) and prints the file that would be locked. |
+| `lock` | Resolves the mod list into the lock file: newest release for your Minecraft version and loader, or the file you pinned. |
+| `fetch` | Downloads the locked jars into `cache/jars` for **local testing only**. |
+| `package` | Builds the ZIP. `ownMods` jars go to `overrides/mods`. |
+| `inventory` | Writes a Markdown mod inventory grouped by category. |
+| `check` | Verifies mod list, lock file and overrides agree; flags jars in `overrides/`. |
+
+### The mod list
+```
+# slug-or-projectId  category  [pinnedFileId]
+jei qol
+create-mod 12345 987654     # numeric project ids work; the third column pins one file
+```
+Use the numeric project id when a slug does not resolve.
+
+### packwright.json
+See [examples/packwright.json](examples/packwright.json). Keys: `name`, `slug`, `version`, `author`, `minecraft`, `loader` (`neoforge`, `forge`, `fabric`, `quilt`), `loaderVersion`, paths (`modList`, `lockFile`, `overrides`, `cache`, `dist`), `ownMods` (glob patterns, relative to the pack folder), `categories` (descriptions used by `inventory`).
+
+## Tests
+```
+python -m unittest discover tests
+```
+The tests use fake CurseForge data and never touch the network.
+
+## Limits
+- Looks up files through CFWidget, a third-party mirror of CurseForge project data. If it is down or missing a project, `lock` fails for that mod.
+- It builds CurseForge-format packs only (no Modrinth `.mrpack` yet).
+
+## License
+MIT. See [LICENSE](LICENSE).

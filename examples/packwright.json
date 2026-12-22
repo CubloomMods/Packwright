@@ -1,0 +1,17 @@
+{
+  "name": "Mineshoku: Equivalent Reincarnation",
+  "slug": "Mineshoku-Equivalent-Reincarnation",
+  "version": "0.1.0-beta",
+  "author": "Mineshoku ER Pack Team",
+  "minecraft": "1.21.1",
+  "loader": "neoforge",
+  "loaderVersion": "21.1.268",
+  "modList": "pack/mods.txt",
+  "lockFile": "pack/mods.lock.json",
+  "overrides": "pack/overrides",
+  "ownMods": ["../equivalent-access/build/libs/equivalent_access-*.jar"],
+  "categories": {
+    "core": "The mods the pack is built around",
+    "qol": "Quality of life"
+  }
+}

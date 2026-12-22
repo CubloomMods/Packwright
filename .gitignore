@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.venv/
+.idea/
+.vscode/
+# a pack's working folders if you run Packwright inside this repo while testing
+cache/
