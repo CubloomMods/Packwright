@@ -28,8 +28,30 @@ class GitRemoteTests(unittest.TestCase):
         with self.assertRaises(ConfigError):
             GitRemote().head(self.root, 'nothing')
 
-    def test_committed_at_of_an_older_commit_is_its_time(self) -> None:
+    def commit(self, message: str) -> str:
+        """Makes an empty commit and returns its id."""
+        self.git('-c', 'user.name=t', '-c', 'user.email=t@example.test', 'commit', '-q', '--allow-empty', '-m', message)
+        return self.git('rev-parse', 'HEAD')
+
+    def test_contains_of_an_earlier_commit_is_true(self) -> None:
         first = self.git('rev-parse', 'HEAD')
-        expected = int(self.git('show', '-s', '--format=%ct', first))
-        self.git('-c', 'user.name=t', '-c', 'user.email=t@example.test', 'commit', '-q', '--allow-empty', '-m', 'two')
-        self.assertEqual(GitRemote().committed_at(self.root, first), expected)
+        self.assertTrue(GitRemote().contains(self.root, self.commit('two'), first))
+
+    def test_contains_of_a_commit_from_another_branch_is_false(self) -> None:
+        self.git('checkout', '-q', '-b', 'side')
+        side = self.commit('side')
+        self.git('checkout', '-q', 'main')
+        self.assertFalse(GitRemote().contains(self.root, self.commit('newer'), side))
+
+    def test_contains_of_an_unknown_commit_is_false(self) -> None:
+        self.assertFalse(GitRemote().contains(self.root, self.git('rev-parse', 'HEAD'), 'a' * 40))
+
+    def test_contains_of_an_unreachable_repository_raises(self) -> None:
+        with self.assertRaises(ConfigError):
+            GitRemote().contains(self.root + '/nowhere', 'a' * 40, 'b' * 40)
+
+    def test_contains_of_a_commit_the_branch_was_rewound_past_is_false(self) -> None:
+        first = self.git('rev-parse', 'HEAD')
+        later = self.commit('later')
+        self.git('reset', '-q', '--hard', first)
+        self.assertFalse(GitRemote().contains(self.root, first, later))

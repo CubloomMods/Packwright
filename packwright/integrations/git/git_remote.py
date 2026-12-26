@@ -14,12 +14,16 @@ class GitRemote:
             raise ConfigError(f'{url} has no branch {branch!r}')
         return output.split()[0]
 
-    def committed_at(self, url: str, commit: str) -> int:
-        """When a commit was made. Downloads that one commit into a temporary folder; raises if it cannot."""
+    def contains(self, url: str, commit: str, earlier: str) -> bool:
+        """Whether `commit` was built on `earlier`. Downloads its history, without files, into a temporary folder.
+
+        Raises if the history cannot be downloaded.
+        """
         with tempfile.TemporaryDirectory() as folder:
             self._git('init', '-q', '--bare', folder)
-            self._git('-C', folder, 'fetch', '-q', '--depth=1', '--', url, commit)
-            return int(self._git('-C', folder, 'show', '-s', '--format=%ct', 'FETCH_HEAD'))
+            self._git('-C', folder, 'fetch', '-q', '--filter=tree:0', '--', url, commit)
+            question = ['git', '-C', folder, 'merge-base', '--is-ancestor', earlier, commit]
+            return subprocess.run(question, check=False, capture_output=True).returncode == 0
 
     def _git(self, *args: str) -> str:
         """Runs Git and returns what it printed, raising ConfigError with its reason if it fails."""

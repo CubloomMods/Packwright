@@ -38,8 +38,20 @@ class CliTests(PackFixture):
         remote = mock.patch.multiple(
             'packwright.integrations.git.GitRemote',
             head=mock.Mock(return_value=new),
-            committed_at=mock.Mock(return_value=1),
+            contains=mock.Mock(return_value=True),
         )
         with remote, contextlib.redirect_stdout(out):
             self.assertEqual(main(['-C', self.root, 'update']), 0)
         self.assertIn(f'pip install --force-reinstall --no-deps "packwright @ git+{url}@{new}"', out.getvalue())
+
+    def test_main_update_with_force_passes_a_branch_without_the_recorded_commit(self) -> None:
+        old, new, url = 'a' * 40, 'b' * 40, 'https://example.test/p'
+        self.put('pyproject.toml', f'[dependency-groups]\nrun = ["packwright @ git+{url}@{old}"]\n')
+        remote = mock.patch.multiple(
+            'packwright.integrations.git.GitRemote',
+            head=mock.Mock(return_value=new),
+            contains=mock.Mock(return_value=False),
+        )
+        with remote, contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(main(['-C', self.root, 'update']), 1)
+            self.assertEqual(main(['-C', self.root, 'update', '--force']), 0)

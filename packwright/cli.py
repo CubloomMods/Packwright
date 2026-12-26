@@ -73,7 +73,12 @@ def run(argv: list[str] | None = None) -> int:
     package.add_argument('--allow-missing-own-mods', action='store_true')
     sub.add_parser('inventory', help='write the Markdown mod inventory')
     sub.add_parser('check', help='verify the mod list, lock file and overrides agree')
-    sub.add_parser('update', help='move the recorded Packwright commit to the head of the branch the pack follows')
+    update = sub.add_parser(
+        'update', help='move the recorded Packwright commit to the head of the branch the pack follows'
+    )
+    update.add_argument(
+        '--force', action='store_true', help='move even if the branch does not contain the recorded commit'
+    )
     args = parser.parse_args(argv)
 
     if args.command == 'init':
@@ -88,7 +93,7 @@ def run(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == 'update':
-        url, old, new = PinUpdater(GitRemote()).update(Path(args.root))
+        url, old, new = PinUpdater(GitRemote()).update(Path(args.root), args.force)
         if old == new:
             print('already up to date')
             return 0

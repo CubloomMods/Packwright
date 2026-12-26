@@ -24,11 +24,12 @@ class PinUpdater:
         """Ask `remote` where a branch is."""
         self.remote = remote
 
-    def update(self, root: Path) -> tuple[str, str, str]:
+    def update(self, root: Path, force: bool = False) -> tuple[str, str, str]:
         """Rewrites the commit in `root`/pyproject.toml and returns (repository, old, new).
 
         The branch is `[tool.packwright] branch`, or `main`. Raises, changing nothing, if no single
-        commit is recorded there or the branch is older than it, as before a merge.
+        commit is recorded there, or the branch does not contain it, as before a merge. `force` skips that
+        second check, which a squash or rebase merge needs.
         """
         path = root / 'pyproject.toml'
         try:
@@ -42,9 +43,10 @@ class PinUpdater:
         url, old = pins.pop()
         branch = data.get('tool', {}).get('packwright', {}).get('branch', 'main')
         new = self.remote.head(url, branch)
-        if new != old and self._is_older(url, new, old):
+        if new != old and not force and not self.remote.contains(url, new, old):
             raise ConfigError(
-                f'{branch} is at {new[:7]}, which is older than the recorded {old[:7]}; is it merged yet?'
+                f'{branch} is at {new[:7]}, which does not contain the recorded {old[:7]}; is it merged yet? '
+                'After a squash or rebase merge, run: packwright update --force'
             )
         lines = text.splitlines(keepends=True)
         for number, line in enumerate(lines):
@@ -52,11 +54,3 @@ class PinUpdater:
                 lines[number] = line.replace(f'packwright @ git+{url}@{old}', f'packwright @ git+{url}@{new}')
         path.write_bytes(''.join(lines).encode('utf-8'))
         return url, old, new
-
-    def _is_older(self, url: str, new: str, old: str) -> bool:
-        """Whether `new` was made before `old`. An `old` the repository no longer has cannot be compared."""
-        try:
-            recorded = self.remote.committed_at(url, old)
-        except ConfigError:
-            return False
-        return self.remote.committed_at(url, new) < recorded
