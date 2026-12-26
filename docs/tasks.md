@@ -4,4 +4,4 @@ Every task of Packwright, its status and its pull requests. An ID is never reuse
 
 | Task | What | Status | Pull requests |
 | --- | --- | --- | --- |
-| [0001](tasks/0001.md) | Adopt the Python tool standards and hold the pack engine | In review | [1](https://github.com/CubloomMods/Packwright/pull/1) |
+| [0001](tasks/0001.md) | Adopt the Python tool standards and hold the pack engine | Done | [1](https://github.com/CubloomMods/Packwright/pull/1) |
