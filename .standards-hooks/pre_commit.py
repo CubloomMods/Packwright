@@ -72,8 +72,10 @@ def arguments(root, command, group):
         if part == "{files...}":
             filled += group
         elif part == "{mypy_target}":
-            # Without a target of its own, mypy checks the project but not the Java hook beside it.
-            filled += [] if has_mypy_target(root) else [".", "--exclude", "gradle/standards/"]
+            filled += [] if has_mypy_target(root) else ["."]
+            # The Java hook beside this one is not the project's code, whatever the target.
+            if (root / "gradle" / "standards").is_dir():
+                filled += ["--exclude", "gradle/standards/"]
         else:
             part = part.replace("{gradlew}", gradlew).replace("{python}", project_python(root))
             filled.append(part.replace("{files}", ",".join(group)))

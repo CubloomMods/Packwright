@@ -90,10 +90,14 @@ class Classes:
                     names[alias.asname or alias.name] = (*base, alias.name)
         return names
 
-    def _module(self, parts: tuple) -> tuple | None:
-        """The one module imported as `parts`, which may sit under a folder such as `src/`."""
+    def _module(self, parts: tuple, importer: tuple) -> tuple | None:
+        """The one module `importer` gets for `parts`, which may sit under a folder such as `src/`."""
         if parts in self.modules:
             return parts
+        # A script imports its neighbours first. A folder with `__init__.py` is a package, which does not.
+        folder = importer[:-1]
+        if parts and folder not in self.modules and folder + parts in self.modules:
+            return folder + parts
         if not parts or parts[0] in sys.stdlib_module_names:
             return None
         found = [m for m in self.modules if m[-len(parts) :] == parts]
@@ -110,7 +114,7 @@ class Classes:
             return None
         full = target + parts[1:]
         for cut in range(len(full) - 1, 0, -1):
-            found = self._module(full[:cut])
+            found = self._module(full[:cut], module)
             if found is not None:
                 return self.find(found, full[cut:], seen | {(module, parts)})
         return None
