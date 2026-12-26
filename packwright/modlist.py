@@ -1,21 +1,21 @@
 """The human-edited mod list: one mod per line, `slug-or-projectId category [pinnedFileId]`, `#` for comments."""
+
 from dataclasses import dataclass
-from typing import List, Optional
 
 
 @dataclass(frozen=True)
 class ModEntry:
     slug: str
     category: str
-    pin: Optional[int] = None
+    pin: int | None = None
 
 
-def parse(text: str) -> List[ModEntry]:
-    entries: List[ModEntry] = []
+def parse(text: str) -> list[ModEntry]:
+    entries: list[ModEntry] = []
     seen = set()
     for number, raw in enumerate(text.splitlines(), 1):
         line = raw.strip()
-        if not line or line.startswith("#"):
+        if not line or line.startswith('#'):
             continue
         parts = line.split()
         if len(parts) < 2:

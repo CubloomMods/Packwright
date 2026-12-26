@@ -8,3 +8,6 @@ dist/
 .vscode/
 # a pack's working folders if you run Packwright inside this repo while testing
 cache/
+.ruff_cache/
+.mypy_cache/
+.step-build/

@@ -7,11 +7,37 @@ name = "packwright"
 version = "0.1.0"
 description = "Build CurseForge modpacks from a plain mod list: pinned versions, no redistributed jars."
 readme = "README.md"
-requires-python = ">=3.10"
-license = { text = "MIT" }
+requires-python = ">=3.15"
+license = "MIT"
+dependencies = []
+
+[project.optional-dependencies]
+art = ["pillow==13.0.0"]
 
 [project.scripts]
 packwright = "packwright.cli:main"
 
-[tool.setuptools]
-packages = ["packwright"]
+[tool.setuptools.packages.find]
+include = ["packwright*"]
+
+[dependency-groups]
+dev = ["pillow==13.0.0", "ruff==0.17.8", "mypy==2.5.0"]
+
+[tool.ruff]
+target-version = "py315"
+line-length = 120
+extend-exclude = ["ai", ".standards-tool", ".standards-hooks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+# E501: the formatter wraps code; what stays long is text. UP031: percent formatting is allowed.
+ignore = ["E501", "UP031"]
+
+[tool.ruff.format]
+quote-style = "single"
+
+[tool.mypy]
+files = ["packwright"]
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+ignore_missing_imports = true

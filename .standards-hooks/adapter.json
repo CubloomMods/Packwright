@@ -1,0 +1,9 @@
+{
+  "suffix": ".py",
+  "exclude": [".standards-hooks/", "ai/"],
+  "format": ["{python}", "-m", "ruff", "format", "{files...}"],
+  "check": [
+    ["{python}", "-m", "ruff", "check", "{files...}"],
+    ["{python}", "-m", "mypy"]
+  ]
+}

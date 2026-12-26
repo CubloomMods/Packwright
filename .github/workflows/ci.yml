@@ -1,0 +1,44 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # The sync copies rules, not tools. The ref is the one in .engineering-standards.json.
+      - uses: actions/checkout@v7
+        with:
+          repository: Soneka96/engineering-standards
+          ref: 28fb8d4d39896d476a3bc4f3e4254c5ae42891e6
+          path: .standards-tool
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.15'
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --group dev
+
+      - name: Standards
+        run: |
+          python .standards-tool/tooling/sync.py --repo . --check --source .standards-tool
+          python .standards-tool/tooling/check_docs.py --repo .
+          python .standards-tool/tooling/check_tasks.py --repo .
+          python .standards-tool/tooling/hooks/install.py --repo . --source .standards-tool --check
+
+      - name: Format, lint and types
+        run: |
+          ruff format --check .
+          ruff check .
+          mypy
+
+      - name: Tests
+        run: python -m unittest discover -s tests -t .
