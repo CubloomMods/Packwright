@@ -1,17 +1,7 @@
 """The human-edited mod list: one mod per line, `slug-or-projectId category [pinnedFileId]`, `#` for comments."""
 
-from dataclasses import dataclass
-
-from packwright.core.errors.errors import ModListError
-
-
-@dataclass(frozen=True)
-class ModEntry:
-    """One line of the mod list."""
-
-    slug: str
-    category: str
-    pin: int | None = None
+from packwright.core.errors import ModListError
+from packwright.features.pack.mod_entry import ModEntry
 
 
 def parse(text: str) -> list[ModEntry]:

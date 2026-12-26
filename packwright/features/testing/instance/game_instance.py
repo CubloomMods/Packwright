@@ -1,0 +1,62 @@
+import json
+import shutil
+from collections.abc import Callable
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+from packwright.core.errors import InstanceRunningError, MissingJarError
+
+if TYPE_CHECKING:
+    from packwright.features.testing.instance.instance_layout import InstanceLayout
+from packwright.features.testing.instance.processes import dedicated_servers, java_processes_in, list_processes
+
+
+class GameInstance:
+    """One isolated server or client folder."""
+
+    __test__ = False  # not a unittest case
+
+    def __init__(self, layout: InstanceLayout, directory: Path, side: str, lister: Callable = list_processes) -> None:
+        self.layout, self.directory, self.side, self._list = layout, Path(directory), side, lister
+
+    @property
+    def mods_dir(self) -> Path:
+        """Where this instance's mods go."""
+        return (self.layout.client_game_dir if self.side == 'client' else self.layout.server_dir) / 'mods'
+
+    def running(self) -> list:
+        """The processes using this instance."""
+        processes = self._list()
+        return dedicated_servers(processes) if self.side == 'server' else java_processes_in(self.directory, processes)
+
+    def ensure_stopped(self) -> None:
+        """Raise if the instance is running."""
+        found = self.running()
+        if found:
+            raise InstanceRunningError(
+                'the %s instance is running (pid %s). Close it first; it may hold a world in use.'
+                % (self.side, ', '.join(str(p.pid) for p in found))
+            )
+
+    def install_mods(self) -> int:
+        """Replace the instance's mods with the locked set (server skips client-only mods) plus the pack's own jars."""
+        self.ensure_stopped()
+        self.mods_dir.mkdir(parents=True, exist_ok=True)
+        for old in self.mods_dir.glob('*.jar'):
+            old.unlink()
+        for mod in json.loads(self.layout.lock_file.read_text(encoding='utf-8')):
+            if self.side == 'server' and mod['sides'] == ['Client']:
+                continue
+            cached = self.layout.jar_cache / ('%s-%s' % (mod['fileID'], mod['file']))
+            if not cached.is_file():
+                raise MissingJarError('%s is not cached; run `packwright fetch`' % cached.name)
+            shutil.copy(cached, self.mods_dir / mod['file'])
+        for jar in self.layout.own_jars():
+            shutil.copy(jar, self.mods_dir / jar.name)
+        return len(list(self.mods_dir.glob('*.jar')))
+
+    def install_overrides(self) -> None:
+        """Copy the pack's configs, scripts and quests over the instance."""
+        self.ensure_stopped()
+        target = self.layout.client_game_dir if self.side == 'client' else self.layout.server_dir
+        shutil.copytree(self.layout.overrides, target, dirs_exist_ok=True)

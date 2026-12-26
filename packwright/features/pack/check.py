@@ -5,7 +5,7 @@ import os
 from packwright.core.constants.curseforge import RELEASE_TYPES
 from packwright.features.pack.lock import read_lock
 from packwright.features.pack.modlist import parse
-from packwright.shared.config import PackConfig
+from packwright.shared.pack_config import PackConfig
 
 
 def run_checks(config: PackConfig) -> list[str]:

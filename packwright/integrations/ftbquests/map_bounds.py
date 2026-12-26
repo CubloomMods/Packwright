@@ -1,0 +1,29 @@
+from collections.abc import Sequence
+from typing import TYPE_CHECKING
+
+from packwright.core.constants.quests import BACKGROUND_PADDING
+
+if TYPE_CHECKING:
+    from packwright.features.quests.model import Quest
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class MapBounds:
+    """Size and centre (FTB images are positioned by their centre) of a chapter's parchment, in grid units."""
+
+    cx: float
+    cy: float
+    width: float
+    height: float
+
+    @classmethod
+    def around(cls, quests: Sequence[Quest]) -> MapBounds:
+        """The parchment that covers these quests."""
+        xs, ys = [quest.x for quest in quests], [quest.y for quest in quests]
+        return cls(
+            (min(xs) + max(xs)) / 2.0,
+            (min(ys) + max(ys)) / 2.0,
+            (max(xs) - min(xs)) + BACKGROUND_PADDING,
+            (max(ys) - min(ys)) + BACKGROUND_PADDING,
+        )

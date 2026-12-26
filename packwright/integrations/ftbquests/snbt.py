@@ -3,15 +3,15 @@
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
-from packwright.core.constants.quests import BACKGROUND_PADDING, FEATURED_QUEST_SIZE
+from packwright.core.constants.quests import FEATURED_QUEST_SIZE
 
 if TYPE_CHECKING:
     from packwright.features.quests.model import Chapter, Quest, Reward, Task
-from dataclasses import dataclass
 from functools import singledispatch
 
 from packwright.features.quests import model as M
 from packwright.integrations.equivalent_access import items
+from packwright.integrations.ftbquests.map_bounds import MapBounds
 from packwright.integrations.mushoku_tensei import commands as mineshoku
 from packwright.shared.ids import hid, quest_id
 
@@ -164,27 +164,6 @@ def _(reward: M.Sigil, rid: str) -> str:
 def group_id(group_key: str) -> str:
     """The id of a chapter group, empty for no group."""
     return hid('group:' + group_key) if group_key else ''
-
-
-@dataclass(frozen=True)
-class MapBounds:
-    """Size and centre (FTB images are positioned by their centre) of a chapter's parchment, in grid units."""
-
-    cx: float
-    cy: float
-    width: float
-    height: float
-
-    @classmethod
-    def around(cls, quests: Sequence[Quest]) -> MapBounds:
-        """The parchment that covers these quests."""
-        xs, ys = [quest.x for quest in quests], [quest.y for quest in quests]
-        return cls(
-            (min(xs) + max(xs)) / 2.0,
-            (min(ys) + max(ys)) / 2.0,
-            (max(xs) - min(xs)) + BACKGROUND_PADDING,
-            (max(ys) - min(ys)) + BACKGROUND_PADDING,
-        )
 
 
 def chapter_groups_snbt(used_group_keys: set[str], titles: dict[str, str]) -> str:

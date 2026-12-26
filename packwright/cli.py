@@ -6,14 +6,14 @@ from pathlib import Path
 
 from packwright import __version__
 from packwright.core.constants.curseforge import SAMPLE_MODS
-from packwright.core.errors.errors import PackwrightError
+from packwright.core.errors import PackwrightError
 from packwright.features.pack.check import run_checks
 from packwright.features.pack.fetch import fetch_all
 from packwright.features.pack.inventory import write_inventory
-from packwright.features.pack.lock import LockBuilder
-from packwright.features.pack.package import Packager
-from packwright.integrations.curseforge.client import CurseForge, CurseForgeFiles
-from packwright.shared.config import PackConfig
+from packwright.features.pack.lock_builder import LockBuilder
+from packwright.features.pack.packager import Packager
+from packwright.integrations.curseforge import CurseForgeDownloads, CurseForgeProjects
+from packwright.shared.pack_config import PackConfig
 
 SAMPLE_CONFIG = {
     'name': 'My Pack',
@@ -31,8 +31,8 @@ SAMPLE_CONFIG = {
 }
 
 
-def _client(config: PackConfig) -> CurseForge:
-    return CurseForge(config.path(config.cache), config.minecraft, config.loader_label)
+def _client(config: PackConfig) -> CurseForgeProjects:
+    return CurseForgeProjects(config.path(config.cache), config.minecraft, config.loader_label)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -46,16 +46,20 @@ def main(argv: list[str] | None = None) -> int:
 
 def run(argv: list[str] | None = None) -> int:
     """Parse the arguments and run the command."""
-    parser = argparse.ArgumentParser(prog='packwright', description='Build CurseForge modpacks from a plain mod list.')
+    parser = argparse.ArgumentParser(
+        prog='packwright', description='Build CurseForgeProjects modpacks from a plain mod list.'
+    )
     parser.add_argument('--version', action='version', version=__version__)
     parser.add_argument('-C', '--root', default='.', help='pack folder (contains packwright.json)')
     sub = parser.add_subparsers(dest='command', required=True)
     sub.add_parser('init', help='write a sample packwright.json and mod list')
-    resolve = sub.add_parser('resolve', help='look mods up on CurseForge and print the file that would be locked')
+    resolve = sub.add_parser(
+        'resolve', help='look mods up on CurseForgeProjects and print the file that would be locked'
+    )
     resolve.add_argument('mods', nargs='+')
     sub.add_parser('lock', help='resolve the mod list into the pinned lock file')
     sub.add_parser('fetch', help='download locked jars into cache/jars (local testing only)')
-    package = sub.add_parser('package', help='build the CurseForge ZIP')
+    package = sub.add_parser('package', help='build the CurseForgeProjects ZIP')
     package.add_argument('--allow-missing-own-mods', action='store_true')
     sub.add_parser('inventory', help='write the Markdown mod inventory')
     sub.add_parser('check', help='verify the mod list, lock file and overrides agree')
@@ -88,7 +92,7 @@ def run(argv: list[str] | None = None) -> int:
         print(f'locked {len(rows)} mods -> {config.lock_file}')
         return 0
     if args.command == 'fetch':
-        return 1 if fetch_all(config, CurseForgeFiles()) else 0
+        return 1 if fetch_all(config, CurseForgeDownloads()) else 0
     if args.command == 'package':
         Packager(config).build(args.allow_missing_own_mods)
         return 0

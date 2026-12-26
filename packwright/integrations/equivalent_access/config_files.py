@@ -3,18 +3,8 @@
 import json
 from collections.abc import Iterable
 from pathlib import Path
-from typing import Protocol
 
-
-class GeneratorSpec(Protocol):
-    """A virtual generator as a pack declares it."""
-
-    id: str
-    name: str
-    icon: str
-    base_cost: int
-    income_per_minute: float
-    cost_growth: float
+from packwright.integrations.equivalent_access.generator_spec import GeneratorSpec
 
 
 def generator(spec: GeneratorSpec) -> dict:

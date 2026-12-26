@@ -2,7 +2,7 @@
 
 from packwright.features.pack.lock import read_lock
 from packwright.features.pack.ports import JarDownloader
-from packwright.shared.config import PackConfig
+from packwright.shared.pack_config import PackConfig
 
 
 def fetch_all(config: PackConfig, downloader: JarDownloader) -> int:

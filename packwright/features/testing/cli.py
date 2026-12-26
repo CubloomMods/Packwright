@@ -11,16 +11,9 @@ Never launches or closes the client: that is always the user's call.
 import sys
 from pathlib import Path
 
-from packwright.features.testing.instance import (
-    AmbiguousJarError,
-    InstanceLayout,
-    InstanceRunningError,
-    MissingJarError,
-    ServerRunner,
-    TestInstance,
-    parse_commands,
-)
-from packwright.shared.config import PackConfig
+from packwright.core.errors import AmbiguousJarError, InstanceRunningError, MissingJarError
+from packwright.features.testing.instance import GameInstance, InstanceLayout, ServerRunner, parse_commands
+from packwright.shared.pack_config import PackConfig
 
 
 def pack_layout(root: str | Path = '.') -> InstanceLayout:
@@ -46,8 +39,8 @@ def main(argv: list[str]) -> int:
         print(__doc__)
         return 2
     layout = pack_layout()
-    server = TestInstance(layout, layout.server_dir, 'server')
-    client = TestInstance(layout, layout.client_dir, 'client')
+    server = GameInstance(layout, layout.server_dir, 'server')
+    client = GameInstance(layout, layout.client_dir, 'client')
     command, args = argv[0], argv[1:]
     try:
         if command == 'guard' and args and args[0] in ('client', 'server'):

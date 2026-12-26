@@ -1,4 +1,4 @@
-from tests.features.pack.fixtures import PackFixture, fake_file, fake_project
+from tests.features.pack.test_pack_fixture import PackFixture, fake_file, fake_project
 
 
 class LockTests(PackFixture):

@@ -3,7 +3,7 @@
 from pathlib import Path
 
 from packwright.features.pack.lock import read_lock
-from packwright.shared.config import PackConfig
+from packwright.shared.pack_config import PackConfig
 
 
 def write_inventory(config: PackConfig) -> Path:

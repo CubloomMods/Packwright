@@ -1,8 +1,8 @@
 import json
 import zipfile
 
-from packwright.features.pack.package import Packager
-from tests.features.pack.fixtures import PackFixture
+from packwright.features.pack.packager import Packager
+from tests.features.pack.test_pack_fixture import PackFixture
 
 
 class PackageTests(PackFixture):

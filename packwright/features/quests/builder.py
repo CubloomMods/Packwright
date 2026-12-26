@@ -3,7 +3,7 @@
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
-from packwright.features.quests.ports import QuestWriter
+from packwright.features.quests.quest_writer import QuestWriter
 from packwright.features.quests.validate import QuestValidator
 
 if TYPE_CHECKING:

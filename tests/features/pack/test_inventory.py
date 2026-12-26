@@ -1,5 +1,5 @@
 from packwright.features.pack.inventory import write_inventory
-from tests.features.pack.fixtures import PackFixture
+from tests.features.pack.test_pack_fixture import PackFixture
 
 
 class InventoryTests(PackFixture):

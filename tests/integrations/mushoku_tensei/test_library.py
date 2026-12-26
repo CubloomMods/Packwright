@@ -2,7 +2,7 @@ import unittest
 from types import SimpleNamespace
 
 from packwright.features.economy.ladder import build_ranks
-from packwright.integrations.mushoku_tensei.library import LibraryBuilder
+from packwright.integrations.mushoku_tensei.library_builder import LibraryBuilder
 
 RANKS = build_ranks(
     (SimpleNamespace(name='low', proficiency=0, knowledge=10),),

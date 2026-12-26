@@ -4,7 +4,7 @@ from types import SimpleNamespace
 from packwright.features.economy.model import ChapterWindow
 from packwright.features.economy.rewards import RewardSchedule
 from packwright.shared.emc_values import EmcValues
-from tests.features.quests.fixtures import FakeChapter
+from tests.features.quests.fake_chapter import FakeChapter
 
 GENERATORS = (SimpleNamespace(id='workshop'),)
 
