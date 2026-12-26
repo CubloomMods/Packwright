@@ -8,6 +8,7 @@ from pathlib import Path
 
 from packwright.core.errors import MissingJarError
 from packwright.features.pack.lock import read_lock
+from packwright.features.pack.lock_entry import LockEntry
 from packwright.shared.pack_config import PackConfig
 
 
@@ -21,7 +22,7 @@ class Packager:
         """Takes the pack to package."""
         self.config = config
 
-    def manifest(self, lock: list[dict]) -> dict:
+    def manifest(self, lock: list[LockEntry]) -> dict[str, object]:
         """The file list CurseForge reads to download the mods on import."""
         c = self.config
         return {
@@ -35,15 +36,15 @@ class Packager:
             'version': c.version,
             'author': c.author,
             'projectID': c.project_id,
-            'files': [{'projectID': r['projectID'], 'fileID': r['fileID'], 'required': True} for r in lock],
+            'files': [{'projectID': r.project_id, 'fileID': r.file_id, 'required': True} for r in lock],
             'overrides': 'overrides',
         }
 
     @staticmethod
-    def modlist_html(lock: list[dict]) -> str:
+    def modlist_html(lock: list[LockEntry]) -> str:
         """The clickable mod list shown on the pack's CurseForge page."""
         items = '\n'.join(
-            f'<li><a href="https://www.curseforge.com/projects/{r["projectID"]}">{r["title"]} ({r["file"]})</a></li>'
+            f'<li><a href="https://www.curseforge.com/projects/{r.project_id}">{r.title} ({r.file})</a></li>'
             for r in lock
         )
         return '<ul>\n' + items + '\n</ul>\n'

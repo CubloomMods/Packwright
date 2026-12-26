@@ -31,9 +31,9 @@ SAMPLE_CONFIG = {
 }
 
 
-def _client(config: PackConfig) -> CurseForgeProjects:
+def _client(config: PackConfig, refresh: bool) -> CurseForgeProjects:
     """A CurseForge lookup set up for this pack's Minecraft version and loader."""
-    return CurseForgeProjects(config.path(config.cache), config.minecraft, config.loader_label)
+    return CurseForgeProjects(config.path(config.cache), config.minecraft, config.loader_label, refresh=refresh)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -61,7 +61,11 @@ def run(argv: list[str] | None = None) -> int:
         'resolve', help='look mods up on CurseForgeProjects and print the file that would be locked'
     )
     resolve.add_argument('mods', nargs='+')
-    sub.add_parser('lock', help='resolve the mod list into the pinned lock file')
+    lock = sub.add_parser('lock', help='resolve the mod list into the pinned lock file')
+    for command in (resolve, lock):
+        command.add_argument(
+            '--refresh', action='store_true', help='ask CurseForge again instead of using saved answers'
+        )
     sub.add_parser('fetch', help='download locked jars into cache/jars (local testing only)')
     package = sub.add_parser('package', help='build the CurseForgeProjects ZIP')
     package.add_argument('--allow-missing-own-mods', action='store_true')
@@ -82,17 +86,19 @@ def run(argv: list[str] | None = None) -> int:
 
     config = PackConfig.load(args.root)
     if args.command == 'resolve':
-        cf = _client(config)
+        cf = _client(config, args.refresh)
+        failed = False
         for slug in args.mods:
             try:
-                info = cf.info(slug)
-                f = cf.pick(info)
-                print(f'{slug:34} pid={info["id"]:<8} fid={f["id"]:<9} {f["type"]:7} {f["name"]}')
+                project = cf.info(slug)
+                f = cf.pick(project)
+                print(f'{slug:34} pid={project.id:<8} fid={f.id:<9} {f.type:7} {f.name}')
             except Exception as exc:
-                print(f'{slug:34} ERROR {exc}')
-        return 0
+                failed = True
+                print(f'{slug:34} ERROR {exc}', file=sys.stderr)
+        return 1 if failed else 0
     if args.command == 'lock':
-        rows = LockBuilder(config, _client(config)).write()
+        rows = LockBuilder(config, _client(config, args.refresh)).write()
         print(f'locked {len(rows)} mods -> {config.lock_file}')
         return 0
     if args.command == 'fetch':

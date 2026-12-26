@@ -7,10 +7,16 @@ What users of Packwright get in each release.
 ### Added
 
 - The pack engine: quests, economy, shops and mod integrations.
+- `--refresh` for `resolve` and `lock`.
 
 ### Changed
 
 - Packwright needs Python 3.15.
+
+### Fixed
+
+- `check` reports a lock file that no longer matches a pin or a category of the mod list.
+- `resolve` exits with 1 when a mod cannot be resolved.
 
 ## 0.1.0 - 2026-12-22
 

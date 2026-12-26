@@ -14,14 +14,14 @@ def write_inventory(config: PackConfig) -> Path:
         f'Minecraft {config.minecraft}, {config.loader_label} {config.loader_version}. Source: `{config.lock_file}`.\n',
     ]
     current = None
-    for row in sorted(lock, key=lambda r: r['cat']):
-        if row['cat'] != current:
-            current = row['cat']
+    for row in sorted(lock, key=lambda r: r.category):
+        if row.category != current:
+            current = row.category
             why = config.categories.get(current, '')
             heading = f'\n## {current}' + (f' - {why}' if why else '')
             out.append(heading + '\n\n| Mod | File | projectID | fileID | Side |\n|---|---|---|---|---|')
-        side = 'client' if row['sides'] == ['Client'] else 'both'
-        out.append(f'| {row["title"]} | {row["file"]} | {row["projectID"]} | {row["fileID"]} | {side} |')
+        side = 'client' if row.sides == ('Client',) else 'both'
+        out.append(f'| {row.title} | {row.file} | {row.project_id} | {row.file_id} | {side} |')
     if config.inventory_notes:
         out.append('\n' + config.inventory_notes)
     target = config.path(config.inventory_file)

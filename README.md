@@ -27,12 +27,12 @@ packwright package           # dist/<slug>-<version>.zip
 | Command | What it does |
 |---|---|
 | `init` | Writes a sample `packwright.json` and `pack/mods.txt` (never overwrites). |
-| `resolve <mod...>` | Looks mods up on CurseForge (via the public CFWidget API, no key) and prints the file that would be locked. |
+| `resolve <mod...>` | Looks mods up on CurseForge (via the public CFWidget API, no key) and prints the file that would be locked. Fails if any mod cannot be resolved. |
 | `lock` | Resolves the mod list into the lock file: newest release for your Minecraft version and loader, or the file you pinned. |
 | `fetch` | Downloads the locked jars into `cache/jars` for **local testing only**. |
 | `package` | Builds the ZIP. `ownMods` jars go to `overrides/mods`. |
 | `inventory` | Writes a Markdown mod inventory grouped by category. |
-| `check` | Verifies mod list, lock file and overrides agree; flags jars in `overrides/`. |
+| `check` | Verifies mod list, lock file and overrides agree, pins and categories included; flags jars in `overrides/`. |
 
 ### The mod list
 ```
@@ -41,6 +41,8 @@ jei qol
 create-mod 12345 987654     # numeric project ids work; the third column pins one file
 ```
 Use the numeric project id when a slug does not resolve.
+
+Lookups are saved in `cache/cf/` and reused. Add `--refresh` to `resolve` or `lock` to ask again and see newer files.
 
 ### packwright.json
 See [examples/packwright.json](examples/packwright.json). Keys: `name`, `slug`, `version`, `author`, `minecraft`, `loader` (`neoforge`, `forge`, `fabric`, `quilt`), `loaderVersion`, paths (`modList`, `lockFile`, `overrides`, `cache`, `dist`), `ownMods` (glob patterns, relative to the pack folder), `categories` (descriptions used by `inventory`).

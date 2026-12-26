@@ -16,3 +16,19 @@ class CheckTests(PackFixture):
     def test_clean_pack_passes(self) -> None:
         self.lock('alpha core\nbeta qol\n')
         self.assertEqual(run_checks(self.config), [])
+
+    def test_run_checks_with_a_pin_the_lock_does_not_hold_reports_it(self) -> None:
+        self.lock('alpha core\n')
+        self.put('pack/mods.txt', 'alpha core 1\n')
+        self.assertEqual(
+            run_checks(self.config),
+            ["'alpha' is pinned to file 1 but the lock file holds file 2 (run: packwright lock)"],
+        )
+
+    def test_run_checks_with_a_changed_category_reports_it(self) -> None:
+        self.lock('alpha core\n')
+        self.put('pack/mods.txt', 'alpha qol\n')
+        self.assertEqual(
+            run_checks(self.config),
+            ["'alpha' is 'qol' in the mod list but 'core' in the lock file (run: packwright lock)"],
+        )
