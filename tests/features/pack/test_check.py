@@ -40,3 +40,19 @@ class CheckTests(PackFixture):
             run_checks(self.config),
             ["'alpha' is no longer pinned but the lock file was made with pin 2 (run: packwright lock)"],
         )
+
+    def test_run_checks_with_a_pin_added_to_the_locked_file_reports_it(self) -> None:
+        self.lock('alpha core\n')
+        self.put('pack/mods.txt', 'alpha core 2\n')
+        self.assertEqual(
+            run_checks(self.config),
+            ["'alpha' is pinned to file 2 but the lock file records no pin (run: packwright lock)"],
+        )
+
+    def test_run_checks_with_a_changed_pin_reports_it(self) -> None:
+        self.lock('alpha core 2\n')
+        self.put('pack/mods.txt', 'alpha core 1\n')
+        self.assertEqual(
+            run_checks(self.config),
+            ["'alpha' is pinned to file 1 but the lock file holds file 2 (run: packwright lock)"],
+        )

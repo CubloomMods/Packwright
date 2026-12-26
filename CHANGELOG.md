@@ -19,6 +19,7 @@ What users of Packwright get in each release.
 
 - `check` reports a lock file that no longer matches a pin or a category of the mod list.
 - `package` refuses to build when `check` finds a problem.
+- `check` reports a pin the lock file does not record, so a lock with pinned mods must be made again.
 - A broken lock file or `pyproject.toml` is reported in one line.
 - `resolve` exits with 1 when a mod cannot be resolved.
 

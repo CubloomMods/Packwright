@@ -28,6 +28,13 @@ def run_checks(config: PackConfig) -> list[str]:
                 f"'{entry.slug}' is pinned to file {entry.pin} but the lock file holds file {row.file_id} "
                 '(run: packwright lock)'
             )
+        elif entry.pin is not None and entry.pin != row.pin:
+            # A lock made before pins were recorded looks the same, and `lock` fixes both.
+            recorded = 'no pin' if row.pin is None else f'pin {row.pin}'
+            problems.append(
+                f"'{entry.slug}' is pinned to file {entry.pin} but the lock file records {recorded} "
+                '(run: packwright lock)'
+            )
         if entry.pin is None and row.pin is not None:
             problems.append(
                 f"'{entry.slug}' is no longer pinned but the lock file was made with pin {row.pin} (run: packwright lock)"
