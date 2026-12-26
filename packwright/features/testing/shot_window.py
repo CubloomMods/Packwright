@@ -8,6 +8,8 @@ from PIL import ImageGrab
 
 def main() -> None:
     """Saves a screenshot of the test game window to the given path. Windows only."""
+    if sys.platform != 'win32':
+        sys.exit('this tool runs on Windows only')
     ctypes.windll.shcore.SetProcessDpiAwareness(2)
     u = ctypes.windll.user32
     found: list[int] = []

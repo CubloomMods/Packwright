@@ -1,9 +1,12 @@
 import ctypes
+import sys
 from ctypes import wintypes
 
 
 def main() -> None:
     """Asks every open test game window to close, so the world is saved. Windows only."""
+    if sys.platform != 'win32':
+        sys.exit('this tool runs on Windows only')
     u = ctypes.windll.user32
     found: list[int] = []
 
