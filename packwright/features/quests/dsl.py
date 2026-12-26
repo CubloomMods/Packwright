@@ -27,6 +27,7 @@ class Book:
         rewards: Sequence[Reward] = (),
         subtitle: str | None = None,
     ) -> str:
+        """Add one quest at a grid position and return its key."""
         tasks = list(tasks) if tasks else [Check()]
         desc = list(desc)
         for hint in dict.fromkeys(getattr(t, 'hint', '') for t in tasks):  # each distinct hint once, in task order

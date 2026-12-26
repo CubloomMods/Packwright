@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: Soneka96/engineering-standards
-          ref: 28fb8d4d39896d476a3bc4f3e4254c5ae42891e6
+          ref: c0d061d29eb9f702777afbf0e093f3305de7430c
           path: .standards-tool
 
       - uses: actions/setup-python@v7

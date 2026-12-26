@@ -26,6 +26,7 @@ Only what Python does differently.
 - Write the doc comments of STYLE-001 as doc strings.
 - An overriding method needs none when the method it overrides is documented.
 - A test class has its group name, and a test method needs none.
+- A function nested inside another function is private.
 - The fields of a dataclass are documented in the class doc string when their names do not say enough.
 
 **PY-005 — Command line tools (MUST).**

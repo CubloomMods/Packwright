@@ -3,6 +3,7 @@ from ctypes import wintypes
 
 
 def main() -> None:
+    """Run the tool."""
     u = ctypes.windll.user32
     found: list[int] = []
 

@@ -2,7 +2,9 @@
 
 Build **CurseForge modpacks** from a plain-text mod list. Packwright resolves every mod to an **exact pinned file**, writes a lock file, and builds the CurseForge ZIP (`manifest.json` + `modlist.html` + `overrides/`). It **never redistributes third-party jars**: CurseForge downloads them when someone imports the pack.
 
-Pure Python (3.15+). The pack commands use the standard library only.
+Pure Python (3.15+). The pack commands use the standard library only; painting quest art needs the `art` extra (Pillow).
+
+Packwright also holds the pack engine: quest books, the EMC economy, shops, test instances and one integration per mod.
 
 ## Why
 - The mod list is one human-edited file; the lock file is generated, so builds are reproducible.

@@ -6,6 +6,7 @@ from packwright.integrations.projecte.exploits import ExploitReport
 
 
 def main(argv: list[str]) -> int:
+    """Run the tool; the module doc string says what it does."""
     if not argv:
         print(__doc__)
         return 2

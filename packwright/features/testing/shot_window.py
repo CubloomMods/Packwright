@@ -7,6 +7,7 @@ from PIL import ImageGrab
 
 
 def main() -> None:
+    """Run the tool."""
     ctypes.windll.shcore.SetProcessDpiAwareness(2)
     u = ctypes.windll.user32
     found: list[int] = []
