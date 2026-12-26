@@ -2,6 +2,8 @@
 
 Read the rules before changing files. Existing code is not a reason to break a rule.
 
+@ai/standards/generic/answers.md
+
 ## Shared rules
 
 Synced from [engineering-standards](https://github.com/Soneka96/engineering-standards). Never edit `ai/standards/` by hand.

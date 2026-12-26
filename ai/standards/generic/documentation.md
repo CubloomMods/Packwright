@@ -11,7 +11,7 @@ Applies to the documentation and changelogs of every project that follows these 
 | `README.md` | What the project is, how to run it, links to the rest |
 | `CHANGELOG.md` | What users get in each release |
 | `AGENTS.md` | Short index for AI agents |
-| `CLAUDE.md` | A pointer to `AGENTS.md` and Claude-specific instructions only |
+| `CLAUDE.md` | An import of `AGENTS.md` and Claude-specific instructions only |
 | `docs/product.md` | What the product does and does not do |
 | `docs/architecture.md` | How the parts fit together |
 | `docs/development.md` | Setup, commands and release steps |
@@ -71,3 +71,9 @@ Applies to the documentation and changelogs of every project that follows these 
 
 - The app no longer closes when the network drops during a save.
 ```
+
+**DOC-008 — Entry points load themselves (MUST).**
+- A link loads nothing. An agent loads a file on its own only through a line holding `@` and the path.
+- `CLAUDE.md` imports the index with `@AGENTS.md`.
+- `AGENTS.md` imports the answer rules, which apply to every message.
+- Other rules stay links, read when the task needs them.
