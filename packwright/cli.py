@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 from packwright import __version__
+from packwright.core.constants.curseforge import SAMPLE_MODS
 from packwright.core.errors.errors import PackwrightError
 from packwright.features.pack.check import run_checks
 from packwright.features.pack.fetch import fetch_all
@@ -28,7 +29,6 @@ SAMPLE_CONFIG = {
     'ownMods': [],
     'categories': {'core': 'The mods the pack is about', 'qol': 'Quality of life'},
 }
-SAMPLE_MODS = '# slug-or-projectId  category  [pinnedFileId]\njei qol\n'
 
 
 def _client(config: PackConfig) -> CurseForge:

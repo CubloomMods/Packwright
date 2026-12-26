@@ -10,11 +10,9 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
+from packwright.core.errors.errors import StaleRegistryError
+
 DEFAULT_DIMENSIONS = frozenset({'minecraft:overworld', 'minecraft:the_nether', 'minecraft:the_end'})
-
-
-class StaleRegistryError(ValueError):
-    """The id dumps still contain ids of mods that are no longer installed, so validation would accept dead references."""
 
 
 @dataclass(frozen=True)

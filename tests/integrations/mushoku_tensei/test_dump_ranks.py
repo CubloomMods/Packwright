@@ -16,10 +16,10 @@ class RankDumpTests(unittest.TestCase):
       40: putstatic     #300                // Field GOBLIN:Lx;
     """
 
-    def test_a_constructor_call_is_read(self):
+    def test_a_constructor_call_is_read(self) -> None:
         self.assertEqual(parse(self.SAMPLE), {'mushoku_tensei:goblin': {'min': 'E', 'max': 'D', 'shape': 'BIPED'}})
 
-    def test_an_entry_with_fewer_than_two_ranks_is_not_listed(self):
+    def test_an_entry_with_fewer_than_two_ranks_is_not_listed(self) -> None:
         self.assertEqual(
             parse(
                 self.SAMPLE.replace(

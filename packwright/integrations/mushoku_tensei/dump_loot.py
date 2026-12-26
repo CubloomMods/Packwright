@@ -9,7 +9,7 @@ import json
 import zipfile
 from pathlib import Path
 
-PREFIX = 'data/mushoku_tensei/loot_table/entities/'
+from packwright.core.constants.mushoku_tensei import PREFIX
 
 
 def count_range(functions: list) -> tuple:

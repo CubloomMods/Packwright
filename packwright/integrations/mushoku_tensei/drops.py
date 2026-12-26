@@ -11,15 +11,14 @@ read here: SCALES_PER_KILL is an input, marked assumed, to be replaced by a meas
 
 from typing import TYPE_CHECKING
 
+from packwright.core.constants.mushoku_tensei import BONES_PER_KILL, DRAGON_BONE
+
 if TYPE_CHECKING:
     from packwright.shared.emc_values import EmcValues
 
 RANK_ORDER = ('F', 'E', 'D', 'C', 'B', 'A', 'S')
 
 HIGH, GREATER, LESSER = ('mushoku_tensei:%s_magic_stone' % name for name in ('high', 'greater', 'lesser'))
-DRAGON_BONE = 'mushoku_tensei:dragon_bone'
-BONES_PER_KILL = 2.0  # 1 + nextInt(3)
-VANILLA_LESSER_STONE_CHANCE = 0.05
 # [assumed] Expected dragon scales per dragon kill, by the rank rolled. The mod's table (DragonScale.dropCount) gives 0 to 14 by stage.
 SCALES_PER_KILL = {'C': 1.0, 'B': 1.0, 'A': 3.0, 'S': 6.0}
 

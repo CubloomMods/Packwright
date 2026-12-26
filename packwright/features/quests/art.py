@@ -6,7 +6,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter
 
-PIXELS_PER_UNIT = 48
+from packwright.core.constants.quests import PIXELS_PER_UNIT
 
 
 def clear_stale(out_dir: Path) -> None:

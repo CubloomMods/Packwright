@@ -18,4 +18,16 @@ class NoCompatibleFileError(PackwrightError, LookupError):
 
 
 class MissingJarError(PackwrightError, FileNotFoundError):
-    """A jar the pack needs does not exist."""
+    """A locked mod jar is not in the local cache, or one of the pack's own jars has not been built."""
+
+
+class AmbiguousJarError(PackwrightError, ValueError):
+    """A pattern for one of the pack's own jars matches several files, so two versions of a mod would be installed."""
+
+
+class InstanceRunningError(PackwrightError, RuntimeError):
+    """A game process is using the instance. Ask the person to close it; never kill it."""
+
+
+class StaleRegistryError(PackwrightError, ValueError):
+    """The id dumps still contain ids of mods that are no longer installed, so validation would accept dead references."""

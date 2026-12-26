@@ -8,7 +8,7 @@ from packwright.features.quests import art
 class ArtTests(unittest.TestCase):
     """Class Art behaves correctly"""
 
-    def test_painting_is_deterministic_and_stale_art_is_cleared(self):
+    def test_painting_is_deterministic_and_stale_art_is_cleared(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
             art.paint('demo', 7, 7, (10, 20, 30), out)

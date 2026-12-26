@@ -3,6 +3,8 @@
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
+from packwright.core.constants.quests import BACKGROUND_PADDING, FEATURED_QUEST_SIZE
+
 if TYPE_CHECKING:
     from packwright.features.quests.model import Chapter, Quest, Reward, Task
 from dataclasses import dataclass
@@ -157,10 +159,6 @@ def _(reward: M.Compass, rid: str) -> str:
 @reward_snbt.register
 def _(reward: M.Sigil, rid: str) -> str:
     return _mod_item_reward(rid, items.summon_sigil(reward.entity))
-
-
-BACKGROUND_PADDING = 7.0  # grid units of parchment around the outermost quests
-FEATURED_QUEST_SIZE = 1.4  # first and last quest of a chapter are drawn larger
 
 
 def group_id(group_key: str) -> str:

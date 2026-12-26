@@ -29,7 +29,7 @@ line-length = 120
 extend-exclude = ["ai", ".standards-tool", ".standards-hooks"]
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "ANN"]
 # E501: the formatter wraps code; what stays long is text. UP031: percent formatting is allowed.
 ignore = ["E501", "UP031"]
 

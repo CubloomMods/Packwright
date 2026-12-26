@@ -1,7 +1,8 @@
 """The conditions the Library's rows share: Mineshoku's numbers read from the player's saved data (fact ids: mineshoku/native_rules.py)."""
 
+from packwright.core.constants.mushoku_tensei import MANALESS_ORIGIN
 from packwright.integrations.equivalent_access import conditions
-from packwright.integrations.mushoku_tensei.native_rules import MANALESS_ORIGIN, FactIds
+from packwright.integrations.mushoku_tensei.native_rules import FactIds
 
 # The row beside the buy button fits about sixteen characters: "<school> prof 2000". Long school names are shortened for it.
 SHORT_SCHOOL = {'healing': 'Heal', 'detoxification': 'Detox', 'barrier': 'Barr', 'summoning': 'Summon'}

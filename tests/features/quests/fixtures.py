@@ -9,7 +9,7 @@ GENERATORS = (SimpleNamespace(id='workshop'),)
 OWN_ITEMS = frozenset({'equivalent_access:surveyor_compass'})
 
 
-def small_registry():
+def small_registry() -> object:
     return Registry(
         items=frozenset({'minecraft:stone', 'minecraft:book', 'ftbquests:book'}),
         structures=frozenset({'mushoku_tensei:labyrinth_e'}),
@@ -22,17 +22,17 @@ def small_registry():
 class FakeChapter:
     key, title, icon, shape, accent, group = 'demo', 'A "Demo" Chapter', 'minecraft:book', 'circle', (1, 2, 3), 'emc'
 
-    def milestones(self):
+    def milestones(self) -> object:
         return [('demo_income', 'income', 500, 'last', 'Well done.')]
 
-    def detections(self):
+    def detections(self) -> object:
         return []
 
-    def quests(self):
+    def quests(self) -> object:
         return demo_quests()
 
 
-def demo_quests():
+def demo_quests() -> object:
     return [
         M.Quest('first', 'First', 'minecraft:stone', 0, 0, tasks=[M.Check()], desc=['Say "hi"\\there']),
         M.Quest(

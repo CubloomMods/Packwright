@@ -14,7 +14,8 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
-CLASS = 'com/finndoesminecraft/mushokutensei/monster/MonsterKind'
+from packwright.core.constants.mushoku_tensei import CLASS
+
 RANKS = ('F', 'E', 'D', 'C', 'B', 'A', 'S')
 
 

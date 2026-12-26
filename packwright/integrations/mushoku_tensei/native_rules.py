@@ -10,10 +10,12 @@ Verified against mushoku_tensei-0.1.0-alpha-m195 (decompiled `Progression`, `Spe
 from collections.abc import Iterable
 from dataclasses import dataclass
 
-MINESHOKU_FILE = 'mushoku_tensei-0.1.0-alpha-m195.jar'  # the build these numbers were read from; test_native_rules fails when the pin moves
-MAGIC_ATTACHMENT = 'neoforge:attachments."mushoku_tensei:magic"'
-ORIGIN_ATTACHMENT = 'neoforge:attachments."mushoku_tensei:origin"'
-MANALESS_ORIGIN = 2  # `Origin.TRANSPORTED`: cannot cast or awaken
+from packwright.core.constants.mushoku_tensei import (
+    MAGIC_ATTACHMENT,
+    ORIGIN_ATTACHMENT,
+    SWORD_ATTACHMENT,
+    TOUKI_ATTACHMENT,
+)
 
 
 @dataclass(frozen=True)
@@ -41,13 +43,7 @@ NATIVE_RANKS = (
     NativeRank('god', 2_000, 2_000, 2_500),
 )
 
-# Not modelled: four races cannot use a rank above their cap (Beastfolk Dedorudian and Adorudian and Demon Ogre above Intermediate, Demon
-# Superd above Advanced; `Race.Traits.magicRankCap`). A shop `lacks` condition would read as "already owned", so the Library only says so.
-RACE_CAP_NOTE = 'Some races cannot use ranks above Intermediate or Advanced.'
 
-
-TOUKI_ATTACHMENT = 'neoforge:attachments."mushoku_tensei:touki"'
-SWORD_ATTACHMENT = 'neoforge:attachments."mushoku_tensei:sword"'
 TOUKI_FIELDS = ('conditioning', 'discipline', 'proficiency', 'active')  # the numbers Mineshoku saves for Battle Aura
 
 

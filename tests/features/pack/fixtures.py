@@ -11,11 +11,17 @@ from packwright.integrations.curseforge.client import CurseForge
 from packwright.shared.config import PackConfig
 
 
-def fake_project(pid, title, files):
+def fake_project(pid: int, title: str, files: list) -> object:
     return {'id': pid, 'title': title, 'files': files}
 
 
-def fake_file(fid, name, uploaded, versions=('1.21.1', 'NeoForge', 'Client', 'Server'), type_='release'):
+def fake_file(
+    fid: int,
+    name: str,
+    uploaded: str,
+    versions: tuple = ('1.21.1', 'NeoForge', 'Client', 'Server'),
+    type_: str = 'release',
+) -> object:
     return {
         'id': fid,
         'name': name,
@@ -27,7 +33,7 @@ def fake_file(fid, name, uploaded, versions=('1.21.1', 'NeoForge', 'Client', 'Se
 
 
 class PackFixture(unittest.TestCase):
-    def setUp(self):
+    def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
         self.root = self.tmp.name
         os.makedirs(os.path.join(self.root, 'pack/overrides/config'))
@@ -69,17 +75,17 @@ class PackFixture(unittest.TestCase):
         )
         self.config = PackConfig.load(self.root)
 
-    def tearDown(self):
+    def tearDown(self) -> None:
         self.tmp.cleanup()
 
-    def put(self, rel, text):
+    def put(self, rel: str, text: str) -> None:
         path = os.path.join(self.root, rel)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         Path(path).write_bytes(text if isinstance(text, bytes) else text.encode())
 
-    def cache(self, slug, data):
+    def cache(self, slug: str, data: dict) -> None:
         Path(self.root, 'cache/cf', f'{slug}.json').write_text(json.dumps(data), encoding='utf-8')
 
-    def lock(self, mods_txt):
+    def lock(self, mods_txt: str) -> object:
         self.put('pack/mods.txt', mods_txt)
         return LockBuilder(self.config, CurseForge(os.path.join(self.root, 'cache'), '1.21.1', 'NeoForge')).write()

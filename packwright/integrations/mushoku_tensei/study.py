@@ -8,12 +8,11 @@ that the Knowledge really is there and refunds otherwise.
 
 from collections.abc import Sequence
 
+from packwright.core.constants.mushoku_tensei import ICON_TIERS
 from packwright.integrations.equivalent_access import conditions, shops
 from packwright.integrations.mushoku_tensei import commands, items
 from packwright.integrations.mushoku_tensei.gates import Conditions
 from packwright.integrations.mushoku_tensei.native_rules import FactIds
-
-ICON_TIERS = 5  # Mineshoku treatises come in five tiers; higher ranks show the last
 
 
 class StudyBuilder:

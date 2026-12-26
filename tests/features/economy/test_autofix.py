@@ -17,7 +17,7 @@ STYLE_B = (
 class PatternDropperTests(unittest.TestCase):
     """Class PatternDropper behaves correctly"""
 
-    def test_drops_only_patterned_outputs_and_reports_the_rest(self):
+    def test_drops_only_patterned_outputs_and_reports_the_rest(self) -> None:
         sources = {'mushoku_tensei:thing': ['pattern'], 'a:ingot': ['explicit']}
         report = ExploitReport.from_log([STYLE_A_REAL, STYLE_B])
         dropper = PatternDropper(sources, already_dropped=['old:item'])
@@ -26,7 +26,7 @@ class PatternDropperTests(unittest.TestCase):
         self.assertEqual(dropper.dropped, {'old:item', 'mushoku_tensei:thing'})
         self.assertEqual([e.outputs for e in unexplained], [('a:ingot',)])
 
-    def test_applying_twice_drops_nothing_new(self):
+    def test_applying_twice_drops_nothing_new(self) -> None:
         dropper = PatternDropper({'mushoku_tensei:thing': ['pattern']})
         report = ExploitReport.from_log([STYLE_A_REAL])
         dropper.apply(report)

@@ -14,17 +14,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-
-class InstanceRunningError(RuntimeError):
-    """A game process is using the instance. Ask the person to close it; never kill it."""
-
-
-class MissingJarError(FileNotFoundError):
-    """A locked mod jar is not in the local cache, or one of the pack's own jars has not been built."""
-
-
-class AmbiguousJarError(ValueError):
-    """A pattern for one of the pack's own jars matches several files, so two versions of a mod would be installed."""
+from packwright.core.errors.errors import AmbiguousJarError, InstanceRunningError, MissingJarError
 
 
 @dataclass(frozen=True)

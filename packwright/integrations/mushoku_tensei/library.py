@@ -2,6 +2,7 @@
 
 from collections.abc import Iterable, Sequence
 
+from packwright.core.constants.mushoku_tensei import PLAYER
 from packwright.integrations.equivalent_access import conditions, shops
 from packwright.integrations.mushoku_tensei import commands, items
 from packwright.integrations.mushoku_tensei.gates import Conditions
@@ -54,7 +55,7 @@ class LibraryBuilder:
             details=['Mana cost: %g' % spell['mana']],
             price=rank.spell_price,
             stack=items.spell_tome(spell['id']),
-            commands=[commands.PLAYER + commands.give_spell(spell['id'])],
+            commands=[PLAYER + commands.give_spell(spell['id'])],
             requires=self.requirements(spell),
         )
 

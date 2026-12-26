@@ -14,7 +14,7 @@ SPELL = {'id': 'mushoku_tensei:x_ball', 'school': 's', 'rank': 'low', 'mana': 1}
 class LibraryTests(unittest.TestCase):
     """Class Library behaves correctly"""
 
-    def test_build_puts_the_study_row_before_the_spells_of_its_rank(self):
+    def test_build_puts_the_study_row_before_the_spells_of_its_rank(self) -> None:
         shop = LibraryBuilder([SPELL], {}, RANKS, [('s', 'S', 'minecraft:stone')]).build()
         self.assertEqual([e['id'] for e in shop['entries']], ['study_s_low', 'x_ball'])
         self.assertEqual(shop['entries'][1]['name'], 'X Ball')
