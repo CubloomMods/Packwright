@@ -41,3 +41,6 @@ files = ["packwright"]
 disallow_untyped_defs = true
 disallow_incomplete_defs = true
 ignore_missing_imports = true
+
+[tool.setuptools.package-data]
+packwright = ["py.typed"]
