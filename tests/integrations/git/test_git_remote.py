@@ -55,3 +55,7 @@ class GitRemoteTests(unittest.TestCase):
         later = self.commit('later')
         self.git('reset', '-q', '--hard', first)
         self.assertFalse(GitRemote().contains(self.root, first, later))
+
+    def test_contains_of_an_unreachable_repository_names_the_command_that_failed(self) -> None:
+        with self.assertRaisesRegex(ConfigError, '^git fetch failed'):
+            GitRemote().contains(self.root + '/nowhere', 'a' * 40, 'b' * 40)

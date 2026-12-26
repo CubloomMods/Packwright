@@ -1,6 +1,7 @@
 import contextlib
 import io
 import json
+import sys
 from unittest import mock
 
 from packwright.cli import main
@@ -43,6 +44,7 @@ class CliTests(PackFixture):
         with remote, contextlib.redirect_stdout(out):
             self.assertEqual(main(['-C', self.root, 'update']), 0)
         self.assertIn(f'pip install --force-reinstall --no-deps "packwright @ git+{url}@{new}"', out.getvalue())
+        self.assertIn(sys.executable, out.getvalue())
 
     def test_main_update_with_force_passes_a_branch_without_the_recorded_commit(self) -> None:
         old, new, url = 'a' * 40, 'b' * 40, 'https://example.test/p'

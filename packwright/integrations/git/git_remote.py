@@ -30,7 +30,8 @@ class GitRemote:
         try:
             done = subprocess.run(['git', *args], check=True, capture_output=True, text=True)
         except subprocess.CalledProcessError as error:
-            raise ConfigError(f'git {args[0]} failed: {error.stderr.strip()}') from error
+            command = args[2] if args[0] == '-C' else args[0]
+            raise ConfigError(f'git {command} failed: {error.stderr.strip()}') from error
         except OSError as error:
             raise ConfigError(f'cannot run git: {error}') from error
         return done.stdout.strip()

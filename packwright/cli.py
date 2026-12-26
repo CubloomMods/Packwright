@@ -1,6 +1,7 @@
 import argparse
 import json
 import os
+import shlex
 import sys
 from pathlib import Path
 
@@ -98,7 +99,9 @@ def run(argv: list[str] | None = None) -> int:
             print('already up to date')
             return 0
         print(f'packwright {old[:7]} -> {new[:7]}. pip keeps the old code unless you force it:')
-        print(f'  python -m pip install --force-reinstall --no-deps "packwright @ git+{url}@{new}"')
+        # The Python that is running, so the install lands in the same environment. `&` is for PowerShell.
+        python = f'& "{sys.executable}"' if os.name == 'nt' else shlex.quote(sys.executable)
+        print(f'  {python} -m pip install --force-reinstall --no-deps "packwright @ git+{url}@{new}"')
         return 0
 
     config = PackConfig.load(args.root)
