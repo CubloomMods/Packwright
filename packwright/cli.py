@@ -1,16 +1,18 @@
 import argparse
 import json
 import os
+import sys
 from pathlib import Path
 
-from . import __version__
-from .check import run_checks
-from .config import PackConfig
-from .curseforge import CurseForge
-from .fetch import fetch_all
-from .inventory import write_inventory
-from .lock import LockBuilder
-from .package import Packager
+from packwright import __version__
+from packwright.core.errors.errors import PackwrightError
+from packwright.features.pack.check import run_checks
+from packwright.features.pack.fetch import fetch_all
+from packwright.features.pack.inventory import write_inventory
+from packwright.features.pack.lock import LockBuilder
+from packwright.features.pack.package import Packager
+from packwright.integrations.curseforge.client import CurseForge, CurseForgeFiles
+from packwright.shared.config import PackConfig
 
 SAMPLE_CONFIG = {
     'name': 'My Pack',
@@ -34,6 +36,16 @@ def _client(config: PackConfig) -> CurseForge:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Run one command; an expected failure prints its reason and returns 1."""
+    try:
+        return run(argv)
+    except PackwrightError as error:
+        print(error, file=sys.stderr)
+        return 1
+
+
+def run(argv: list[str] | None = None) -> int:
+    """Parse the arguments and run the command."""
     parser = argparse.ArgumentParser(prog='packwright', description='Build CurseForge modpacks from a plain mod list.')
     parser.add_argument('--version', action='version', version=__version__)
     parser.add_argument('-C', '--root', default='.', help='pack folder (contains packwright.json)')
@@ -76,7 +88,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f'locked {len(rows)} mods -> {config.lock_file}')
         return 0
     if args.command == 'fetch':
-        return 1 if fetch_all(config) else 0
+        return 1 if fetch_all(config, CurseForgeFiles()) else 0
     if args.command == 'package':
         Packager(config).build(args.allow_missing_own_mods)
         return 0

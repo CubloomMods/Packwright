@@ -1,16 +1,17 @@
-"""Sanity checks that catch the mistakes that get a modpack rejected or broken."""
+"""Checks that catch the mistakes that get a modpack rejected or broken."""
 
 import os
-from pathlib import Path
 
-from .config import PackConfig
-from .lock import read_lock
-from .modlist import parse
+from packwright.core.constants.curseforge import RELEASE_TYPES
+from packwright.features.pack.lock import read_lock
+from packwright.features.pack.modlist import parse
+from packwright.shared.config import PackConfig
 
 
 def run_checks(config: PackConfig) -> list[str]:
+    """One sentence for each problem between the mod list, the lock and the overrides."""
     problems: list[str] = []
-    entries = parse(Path(config.path(config.mod_list)).read_text(encoding='utf-8'))
+    entries = parse(config.path(config.mod_list).read_text(encoding='utf-8'))
     lock = read_lock(config)
     listed = {e.slug for e in entries}
     locked = {r['slug'] for r in lock}
@@ -25,9 +26,9 @@ def run_checks(config: PackConfig) -> list[str]:
                     f'jar in overrides: {os.path.relpath(os.path.join(root, name), config.root)} '
                     f"(third-party jars must not be redistributed; list your own in 'ownMods')"
                 )
-    for r in lock:
-        if r['type'] not in ('release', 'beta', 'alpha'):
-            problems.append(f"{r['slug']}: unexpected release type '{r['type']}'")
+    for row in lock:
+        if row['type'] not in RELEASE_TYPES:
+            problems.append(f"{row['slug']}: unexpected release type '{row['type']}'")
     if len({r['projectID'] for r in lock}) != len(lock):
         problems.append('the lock file contains the same project twice')
     return problems
