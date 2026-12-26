@@ -6,4 +6,4 @@ Every task of Packwright, its status and its pull requests. An ID is never reuse
 | --- | --- | --- | --- |
 | [0001](tasks/0001.md) | Adopt the Python tool standards and hold the pack engine | Done | [1](https://github.com/CubloomMods/Packwright/pull/1) |
 | [0002](tasks/0002.md) | Load the answer rules on their own | Done | [3](https://github.com/CubloomMods/Packwright/pull/3) |
-| [0003](tasks/0003.md) | Support Mineshoku 0.2.0 | In progress | |
+| [0003](tasks/0003.md) | Support Mineshoku 0.2.0 | In review | [5](https://github.com/CubloomMods/Packwright/pull/5) |
