@@ -1,5 +1,6 @@
 """Dumps what Mineshoku's creatures drop (the entity loot tables in the pinned mod jar) into data/mob_loot.json:
 {entity id: [pool, ...]}, a pool being {"rolls": n, "entries": [{"item", "weight", "min", "max"}]} (an entry with no item is an empty roll).
+A conditional pool also has "chance" (how often it rolls) and/or "player_only" (only a player's kill rolls it).
 
 Only the plain shape these tables use is understood (fixed or uniform `set_count`); anything else stops the dump rather than guess.
 Stones, dragon parts and other rare drops that Mineshoku adds in code are NOT in the tables (see docs/KNOWN_ISSUES.md).
@@ -9,7 +10,7 @@ import json
 import zipfile
 from pathlib import Path
 
-from packwright.integrations.mushoku_tensei.constants import PREFIX
+from packwright.integrations.mushoku_tensei.constants import JAR_PATTERN, PREFIX
 
 
 def count_range(functions: list) -> tuple:
@@ -26,15 +27,26 @@ def count_range(functions: list) -> tuple:
     return low, high
 
 
+def pool_conditions(conditions: list) -> dict:
+    """What a pool's conditions add to it: the chance it rolls, and whether only a player's kill rolls it."""
+    out: dict = {}
+    for condition in conditions:
+        if condition['condition'] == 'minecraft:killed_by_player':
+            out['player_only'] = True
+        elif condition['condition'] == 'minecraft:random_chance' and isinstance(condition['chance'], (int, float)):
+            out['chance'] = out.get('chance', 1) * condition['chance']
+        else:
+            raise ValueError('unsupported pool condition ' + json.dumps(condition))
+    return out
+
+
 def parse_table(table: dict) -> list:
     """Reduces a loot table to its pools, each with items, chances and counts.
 
-    Raises on a kind of entry it does not understand.
+    Raises on a kind of entry or condition it does not understand.
     """
     pools = []
     for pool in table.get('pools', ()):
-        if pool.get('conditions'):
-            raise ValueError('unsupported pool conditions')
         entries = []
         for e in pool['entries']:
             if e['type'] == 'minecraft:empty':
@@ -44,7 +56,7 @@ def parse_table(table: dict) -> list:
                 entries.append({'item': e['name'], 'weight': e.get('weight', 1), 'min': low, 'max': high})
             else:
                 raise ValueError('unsupported entry ' + e['type'])
-        pools.append({'rolls': pool.get('rolls', 1), 'entries': entries})
+        pools.append({'rolls': pool.get('rolls', 1), 'entries': entries, **pool_conditions(pool.get('conditions', ()))})
     return pools
 
 
@@ -60,7 +72,7 @@ def dump(jar: str | Path) -> dict:
 
 def main() -> None:
     """Run from a pack folder: reads cache/jars and writes data/."""
-    jar = next(Path('cache/jars').glob('*mushoku_tensei*.jar'))
+    jar = next(Path('cache/jars').glob(JAR_PATTERN))
     data = dump(jar)
     Path('data/mob_loot.json').write_text(json.dumps(data, indent=1, sort_keys=True), encoding='utf-8', newline='\n')
     print('%d creatures' % len(data))

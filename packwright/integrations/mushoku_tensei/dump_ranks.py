@@ -14,7 +14,7 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
-from packwright.integrations.mushoku_tensei.constants import CLASS
+from packwright.integrations.mushoku_tensei.constants import CLASS, JAR_PATTERN
 
 RANKS = ('F', 'E', 'D', 'C', 'B', 'A', 'S')
 
@@ -66,7 +66,7 @@ def dump(jar: str | Path) -> dict:
 
 def main() -> None:
     """Run from a pack folder: reads cache/jars and writes data/."""
-    jar = next(Path('cache/jars').glob('*mushoku_tensei*.jar'))
+    jar = next(Path('cache/jars').glob(JAR_PATTERN))
     data = dump(jar)
     Path('data/mob_ranks.json').write_text(json.dumps(data, indent=1, sort_keys=True), encoding='utf-8', newline='\n')
     print('%d creatures' % len(data))

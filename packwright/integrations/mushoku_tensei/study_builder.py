@@ -1,6 +1,6 @@
 """Study: buy the Knowledge a rank needs, one row per school and rank.
 
-A row sets the school's Knowledge to the rank's threshold (`mushoku knowledge <school> set <n>`) and charges only for what is missing, so
+A row sets the school's Knowledge to the rank's threshold (`mineshoku magic knowledge <school> set <n>`) and charges only for what is missing, so
 Knowledge from treatises or casting lowers the price. It is open from the previous rank's threshold (no skipping ranks) and once the school's
 proficiency has reached the rank's, and closes when the threshold is reached (never buys more than the rank needs). The shop checks afterwards
 that the Knowledge really is there and refunds otherwise.

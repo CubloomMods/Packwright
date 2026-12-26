@@ -17,5 +17,5 @@ def table_value(pools: list, emc: EmcValues) -> float:
             sum(e['weight'] * (e['min'] + e['max']) / 2 * emc.of(e['item']) for e in pool['entries'] if e['item'])
             / weight
         )
-        total += pool['rolls'] * per_roll
+        total += pool['rolls'] * per_roll * pool.get('chance', 1)
     return total
