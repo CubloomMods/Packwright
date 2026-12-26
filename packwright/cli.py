@@ -1,83 +1,138 @@
 import argparse
 import json
 import os
+import shlex
+import sys
+from pathlib import Path
 
-from . import __version__
-from .check import run_checks
-from .config import PackConfig
-from .curseforge import CurseForge
-from .fetch import fetch_all
-from .inventory import write_inventory
-from .lock import LockBuilder
-from .package import Packager
+from packwright import __version__
+from packwright.core.constants.curseforge import SAMPLE_MODS
+from packwright.core.errors import PackwrightError
+from packwright.features.pack.check import run_checks
+from packwright.features.pack.fetch import fetch_all
+from packwright.features.pack.inventory import write_inventory
+from packwright.features.pack.lock_builder import LockBuilder
+from packwright.features.pack.packager import Packager
+from packwright.features.pack.pin_updater import PinUpdater
+from packwright.integrations.curseforge import CurseForgeDownloads, CurseForgeProjects
+from packwright.integrations.git import GitRemote
+from packwright.shared.pack_config import PackConfig
 
 SAMPLE_CONFIG = {
-    "name": "My Pack", "slug": "My-Pack", "version": "0.1.0", "author": "You",
-    "minecraft": "1.21.1", "loader": "neoforge", "loaderVersion": "21.1.0",
-    "modList": "pack/mods.txt", "lockFile": "pack/mods.lock.json", "overrides": "pack/overrides",
-    "ownMods": [], "categories": {"core": "The mods the pack is about", "qol": "Quality of life"},
+    'name': 'My Pack',
+    'slug': 'My-Pack',
+    'version': '0.1.0',
+    'author': 'You',
+    'minecraft': '1.21.1',
+    'loader': 'neoforge',
+    'loaderVersion': '21.1.0',
+    'modList': 'pack/mods.txt',
+    'lockFile': 'pack/mods.lock.json',
+    'overrides': 'pack/overrides',
+    'ownMods': [],
+    'categories': {'core': 'The mods the pack is about', 'qol': 'Quality of life'},
 }
-SAMPLE_MODS = "# slug-or-projectId  category  [pinnedFileId]\njei qol\n"
 
 
-def _client(config: PackConfig) -> CurseForge:
-    return CurseForge(config.path(config.cache), config.minecraft, config.loader_label)
+def _client(config: PackConfig, refresh: bool) -> CurseForgeProjects:
+    """A CurseForge lookup set up for this pack's Minecraft version and loader."""
+    return CurseForgeProjects(config.path(config.cache), config.minecraft, config.loader_label, refresh=refresh)
 
 
-def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(prog="packwright", description="Build CurseForge modpacks from a plain mod list.")
-    parser.add_argument("--version", action="version", version=__version__)
-    parser.add_argument("-C", "--root", default=".", help="pack folder (contains packwright.json)")
-    sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("init", help="write a sample packwright.json and mod list")
-    resolve = sub.add_parser("resolve", help="look mods up on CurseForge and print the file that would be locked")
-    resolve.add_argument("mods", nargs="+")
-    sub.add_parser("lock", help="resolve the mod list into the pinned lock file")
-    sub.add_parser("fetch", help="download locked jars into cache/jars (local testing only)")
-    package = sub.add_parser("package", help="build the CurseForge ZIP")
-    package.add_argument("--allow-missing-own-mods", action="store_true")
-    sub.add_parser("inventory", help="write the Markdown mod inventory")
-    sub.add_parser("check", help="verify the mod list, lock file and overrides agree")
+def main(argv: list[str] | None = None) -> int:
+    """Run one command; an expected failure prints its reason and returns 1."""
+    try:
+        return run(argv)
+    except PackwrightError as error:
+        print(error, file=sys.stderr)
+        return 1
+
+
+def run(argv: list[str] | None = None) -> int:
+    """Reads the command line and runs one command, returning the exit code.
+
+    Lets expected errors through; `main` prints them.
+    """
+    parser = argparse.ArgumentParser(
+        prog='packwright', description='Build CurseForgeProjects modpacks from a plain mod list.'
+    )
+    parser.add_argument('--version', action='version', version=__version__)
+    parser.add_argument('-C', '--root', default='.', help='pack folder (contains packwright.json)')
+    sub = parser.add_subparsers(dest='command', required=True)
+    sub.add_parser('init', help='write a sample packwright.json and mod list')
+    resolve = sub.add_parser(
+        'resolve', help='look mods up on CurseForgeProjects and print the file that would be locked'
+    )
+    resolve.add_argument('mods', nargs='+')
+    lock = sub.add_parser('lock', help='resolve the mod list into the pinned lock file')
+    for command in (resolve, lock):
+        command.add_argument(
+            '--refresh', action='store_true', help='ask CurseForge again instead of using saved answers'
+        )
+    sub.add_parser('fetch', help='download locked jars into cache/jars (local testing only)')
+    package = sub.add_parser('package', help='build the CurseForgeProjects ZIP')
+    package.add_argument('--allow-missing-own-mods', action='store_true')
+    sub.add_parser('inventory', help='write the Markdown mod inventory')
+    sub.add_parser('check', help='verify the mod list, lock file and overrides agree')
+    update = sub.add_parser(
+        'update', help='move the recorded Packwright commit to the head of the branch the pack follows'
+    )
+    update.add_argument(
+        '--force', action='store_true', help='move even if the branch does not contain the recorded commit'
+    )
     args = parser.parse_args(argv)
 
-    if args.command == "init":
-        os.makedirs(os.path.join(args.root, "pack/overrides"), exist_ok=True)
-        for rel, content in (("packwright.json", json.dumps(SAMPLE_CONFIG, indent=2)), ("pack/mods.txt", SAMPLE_MODS)):
+    if args.command == 'init':
+        os.makedirs(os.path.join(args.root, 'pack/overrides'), exist_ok=True)
+        for rel, content in (('packwright.json', json.dumps(SAMPLE_CONFIG, indent=2)), ('pack/mods.txt', SAMPLE_MODS)):
             path = os.path.join(args.root, rel)
             if os.path.exists(path):
-                print("exists, left alone:", rel)
+                print('exists, left alone:', rel)
             else:
-                open(path, "w", encoding="utf-8").write(content + ("\n" if not content.endswith("\n") else ""))
-                print("wrote", rel)
+                Path(path).write_text(content + ('\n' if not content.endswith('\n') else ''), encoding='utf-8')
+                print('wrote', rel)
+        return 0
+
+    if args.command == 'update':
+        url, old, new = PinUpdater(GitRemote()).update(Path(args.root), args.force)
+        if old == new:
+            print('already up to date')
+            return 0
+        print(f'packwright {old[:7]} -> {new[:7]}. pip keeps the old code unless you force it:')
+        # The Python that is running, so the install lands in the same environment. `&` is for PowerShell.
+        python = f'& "{sys.executable}"' if os.name == 'nt' else shlex.quote(sys.executable)
+        print(f'  {python} -m pip install --force-reinstall --no-deps "packwright @ git+{url}@{new}"')
         return 0
 
     config = PackConfig.load(args.root)
-    if args.command == "resolve":
-        cf = _client(config)
+    if args.command == 'resolve':
+        cf = _client(config, args.refresh)
+        failed = False
         for slug in args.mods:
             try:
-                info = cf.info(slug)
-                f = cf.pick(info)
-                print(f"{slug:34} pid={info['id']:<8} fid={f['id']:<9} {f['type']:7} {f['name']}")
+                project = cf.info(slug)
+                f = cf.pick(project)
+                print(f'{slug:34} pid={project.id:<8} fid={f.id:<9} {f.type:7} {f.name}')
             except Exception as exc:
-                print(f"{slug:34} ERROR {exc}")
+                failed = True
+                print(f'{slug:34} ERROR {exc}', file=sys.stderr)
+        return 1 if failed else 0
+    if args.command == 'lock':
+        rows = LockBuilder(config, _client(config, args.refresh)).write()
+        print(f'locked {len(rows)} mods -> {config.lock_file}')
         return 0
-    if args.command == "lock":
-        rows = LockBuilder(config, _client(config)).write()
-        print(f"locked {len(rows)} mods -> {config.lock_file}")
-        return 0
-    if args.command == "fetch":
-        return 1 if fetch_all(config) else 0
-    if args.command == "package":
+    if args.command == 'fetch':
+        return 1 if fetch_all(config, CurseForgeDownloads()) else 0
+    if args.command == 'package':
         Packager(config).build(args.allow_missing_own_mods)
         return 0
-    if args.command == "inventory":
-        print("wrote", write_inventory(config))
+    if args.command == 'inventory':
+        print('wrote', write_inventory(config))
         return 0
-    if args.command == "check":
+    if args.command == 'check':
         problems = run_checks(config)
         for p in problems:
-            print("PROBLEM:", p)
-        print("check:", "OK" if not problems else f"{len(problems)} problem(s)")
+            print('PROBLEM:', p)
+        print('check:', 'OK' if not problems else f'{len(problems)} problem(s)')
         return 1 if problems else 0
     return 2

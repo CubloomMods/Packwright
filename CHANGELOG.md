@@ -1,4 +1,30 @@
 # Changelog
 
-## 0.1.0
+What users of Packwright get in each release.
+
+## Unreleased
+
+### Added
+
+- The pack engine: quests, economy, shops and mod integrations.
+- `--refresh` for `resolve` and `lock`.
+- `update --force` moves to a branch that does not contain the recorded commit.
+- `update` moves the Packwright commit a pack records to the head of its branch.
+
+### Changed
+
+- Packwright needs Python 3.15.
+
+### Fixed
+
+- `check` reports a lock file that no longer matches a pin or a category of the mod list.
+- `package` refuses to build when `check` finds a problem.
+- `check` reports a pin the lock file does not record, so a lock with pinned mods must be made again.
+- A broken lock file or `pyproject.toml` is reported in one line.
+- `resolve` exits with 1 when a mod cannot be resolved.
+
+## 0.1.0 - 2026-12-22
+
+### Added
+
 - First version: init, resolve, lock, fetch, package, inventory, check.

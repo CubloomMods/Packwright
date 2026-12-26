@@ -1,0 +1,5 @@
+{
+  "repository": "https://github.com/Soneka96/engineering-standards.git",
+  "ref": "main",
+  "modules": ["profiles/python-tool.md"]
+}

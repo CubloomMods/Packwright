@@ -1,3 +1,6 @@
-from .cli import main
+"""`python -m packwright`."""
 
-raise SystemExit(main())
+from packwright.cli import main
+
+if __name__ == '__main__':
+    raise SystemExit(main())
