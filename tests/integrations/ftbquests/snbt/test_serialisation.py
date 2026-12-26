@@ -29,7 +29,7 @@ class SerialisationTests(unittest.TestCase):
     def test_teach_reward_is_an_ftb_command_reward_run_as_the_player(self) -> None:
         text = snbt.reward_snbt(Teach('mushoku_tensei:water_ball', 'Learn Water Ball'), 'R')
         self.assertIn('type: "command"', text)
-        self.assertIn('command: "/execute as {p} run mushoku spell give mushoku_tensei:water_ball"', text)
+        self.assertIn('command: "/execute as {p} run mineshoku magic spell give mushoku_tensei:water_ball"', text)
         self.assertIn('permission_level: 4', text)
         self.assertIn('title: "Learn Water Ball"', text)
         self.assertNotIn('title', snbt.reward_snbt(Teach('a:b'), 'R'))

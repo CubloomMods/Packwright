@@ -7,6 +7,7 @@ What users of Packwright get in each release.
 ### Added
 
 - The pack engine: quests, economy, shops and mod integrations.
+- Support for Mineshoku 0.2.0. Packs on Mineshoku 0.1.0 must stay on an older commit.
 - `--refresh` for `resolve` and `lock`.
 - `update --force` moves to a branch that does not contain the recorded commit.
 - `update` moves the Packwright commit a pack records to the head of its branch.

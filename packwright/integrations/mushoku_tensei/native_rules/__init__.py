@@ -1,6 +1,6 @@
 """What Mineshoku itself decides about magic, read from its code and data. The pack never changes these numbers; it builds on them.
 
-Verified against mushoku_tensei-0.1.0-alpha-m195 (decompiled `Progression`, `SpellTomeItem`, `CastingManager`, `ModCommands`, `Race`, `OriginPerks`):
+Verified against mineshoku-0.2.0-alpha-m421 (decompiled `Progression`, `SpellTomeItem`, `CastingManager`, `ModCommands`, `Race`, `OriginPerks`):
   - casting a spell needs the school's *proficiency* rank (proficiency thresholds below), and the spell must be known;
   - learning a spell from a tome needs the school's *Knowledge* (`learn_knowledge`, the same for every spell of a rank, both schools of a melded spell);
   - a Magic tab is visible when the player's *best* school reaches `tab_knowledge`. For three ranks that is more than learning needs, so a
