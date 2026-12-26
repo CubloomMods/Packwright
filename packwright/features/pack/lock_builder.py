@@ -36,6 +36,7 @@ class LockBuilder:
                     type=f.type,
                     category=entry.category,
                     sides=tuple(v for v in f.versions if v in ('Client', 'Server')),
+                    pin=entry.pin,
                 )
             )
         return rows

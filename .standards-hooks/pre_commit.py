@@ -64,7 +64,7 @@ def has_mypy_target(root):
 def arguments(root, command, group):
     """Fill in a command. `{files}` is one comma joined argument and `{files...}` is one argument for each file.
 
-    `{mypy_target}` is `.` when the project's mypy settings name no target, and nothing otherwise.
+    `{mypy_target}` is the whole project when its mypy settings name no target, and nothing otherwise.
     """
     gradlew = str(root / ("gradlew.bat" if os.name == "nt" else "gradlew"))
     filled = []
@@ -72,7 +72,8 @@ def arguments(root, command, group):
         if part == "{files...}":
             filled += group
         elif part == "{mypy_target}":
-            filled += [] if has_mypy_target(root) else ["."]
+            # Without a target of its own, mypy checks the project but not the Java hook beside it.
+            filled += [] if has_mypy_target(root) else [".", "--exclude", "gradle/standards/"]
         else:
             part = part.replace("{gradlew}", gradlew).replace("{python}", project_python(root))
             filled.append(part.replace("{files}", ",".join(group)))

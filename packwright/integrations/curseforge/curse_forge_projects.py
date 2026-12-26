@@ -69,4 +69,7 @@ class CurseForgeProjects:
         for f in files:
             if f.id == pin:
                 return f
-        raise NoCompatibleFileError(f'{title}: pinned file {pin} is not a {self.minecraft} {self.loader_label} file')
+        raise NoCompatibleFileError(
+            f'{title}: pinned file {pin} is not a {self.minecraft} {self.loader_label} file '
+            '(if it is newer than the saved answer, run: packwright lock --refresh)'
+        )

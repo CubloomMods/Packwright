@@ -1,6 +1,8 @@
 import json
 import zipfile
+from pathlib import Path
 
+from packwright.core.errors import PackwrightError
 from packwright.features.pack.packager import Packager
 from tests.features.pack.pack_fixture import PackFixture
 
@@ -26,3 +28,10 @@ class PackageTests(PackFixture):
         with self.assertRaises(FileNotFoundError):
             Packager(self.config).build()
         Packager(self.config).build(allow_missing_own_mods=True)
+
+    def test_build_with_a_stale_lock_raises_and_writes_no_zip(self) -> None:
+        self.lock('alpha core\n')
+        self.put('pack/mods.txt', 'alpha core\nbeta qol\n')
+        with self.assertRaises(PackwrightError):
+            Packager(self.config).build(allow_missing_own_mods=True)
+        self.assertFalse(Path(self.root, 'dist').exists())

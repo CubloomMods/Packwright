@@ -26,12 +26,12 @@ packwright package           # dist/<slug>-<version>.zip
 ### Commands
 | Command | What it does |
 |---|---|
-| `update` | Moves the Packwright commit recorded in the pack's `pyproject.toml` to the head of `main`, or of `[tool.packwright] branch`. |
+| `update` | Moves the Packwright commit recorded in the pack's `pyproject.toml` to the head of `main`, or of `[tool.packwright] branch`, and prints the command that reinstalls it. Refuses a branch older than the recorded commit. |
 | `init` | Writes a sample `packwright.json` and `pack/mods.txt` (never overwrites). |
 | `resolve <mod...>` | Looks mods up on CurseForge (via the public CFWidget API, no key) and prints the file that would be locked. Fails if any mod cannot be resolved. |
 | `lock` | Resolves the mod list into the lock file: newest release for your Minecraft version and loader, or the file you pinned. |
 | `fetch` | Downloads the locked jars into `cache/jars` for **local testing only**. |
-| `package` | Builds the ZIP. `ownMods` jars go to `overrides/mods`. |
+| `package` | Runs `check`, then builds the ZIP. `ownMods` jars go to `overrides/mods`. |
 | `inventory` | Writes a Markdown mod inventory grouped by category. |
 | `check` | Verifies mod list, lock file and overrides agree, pins and categories included; flags jars in `overrides/`. |
 

@@ -1,6 +1,6 @@
 {
   "suffix": ".py",
-  "exclude": [".standards-hooks/", "ai/"],
+  "exclude": [".standards-hooks/", "gradle/standards/", "ai/"],
   "format": ["{python}", "-m", "ruff", "format", "--force-exclude", "{files...}"],
   "verify": ["{python}", "-m", "ruff", "format", "--check", "--force-exclude", "{files...}"],
   "check": [

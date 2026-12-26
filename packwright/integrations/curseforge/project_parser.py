@@ -29,8 +29,9 @@ def _parse_file(data: dict[str, object]) -> ModFile:
         and isinstance(name, str)
         and isinstance(uploaded, str)
         and isinstance(versions, list)
+        and all(isinstance(version, str) for version in versions)
         and isinstance(size, int)
         and isinstance(type_, str)
     ):
         raise TypeError(f'bad file entry {file_id!r}')
-    return ModFile(file_id, name, uploaded, tuple(map(str, versions)), size, type_)
+    return ModFile(file_id, name, uploaded, tuple(versions), size, type_)

@@ -34,3 +34,13 @@ class CurseForgeProjectsTests(PackFixture):
         with mock.patch(READ_URL, return_value=b'{"error": "in_queue"}'), self.assertRaises(InvalidDataError):
             self.projects(refresh=True).info('alpha')
         self.assertEqual(self.projects().info('alpha').title, 'Alpha')
+
+    def test_info_with_a_version_that_is_not_text_raises(self) -> None:
+        answer = fake_project(10, 'Alpha', [fake_file(7, 'a.jar', '2027-01-01', versions=(1, None))])
+        with mock.patch(READ_URL, return_value=json.dumps(answer).encode()), self.assertRaises(InvalidDataError):
+            self.projects(refresh=True).info('alpha')
+
+    def test_pick_with_an_unknown_pin_says_how_to_look_again(self) -> None:
+        projects = self.projects()
+        with self.assertRaisesRegex(LookupError, '--refresh'):
+            projects.pick(projects.info('alpha'), 99)

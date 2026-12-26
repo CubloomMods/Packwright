@@ -32,3 +32,11 @@ class CheckTests(PackFixture):
             run_checks(self.config),
             ["'alpha' is 'qol' in the mod list but 'core' in the lock file (run: packwright lock)"],
         )
+
+    def test_run_checks_with_a_removed_pin_reports_it(self) -> None:
+        self.lock('alpha core 2\n')
+        self.put('pack/mods.txt', 'alpha core\n')
+        self.assertEqual(
+            run_checks(self.config),
+            ["'alpha' is no longer pinned but the lock file was made with pin 2 (run: packwright lock)"],
+        )

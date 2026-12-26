@@ -19,12 +19,14 @@ class LockEntry:
     type: str  # release, beta or alpha
     category: str  # group it appears under in the mod inventory
     sides: tuple[str, ...]  # Client, Server or both
+    pin: int | None = None  # file id the mod list asked for, None when the newest was chosen
 
     @classmethod
     def from_json(cls, row: Mapping[str, object]) -> LockEntry:
         """Reads one row of the lock file, raising if a value is missing or of the wrong kind."""
         slug, title, file, type_, category = (row.get(k) for k in ('slug', 'title', 'file', 'type', 'cat'))
         project_id, file_id, size, sides = (row.get(k) for k in ('projectID', 'fileID', 'size', 'sides'))
+        pin = row.get('pin')
         if not (
             isinstance(slug, str)
             and isinstance(title, str)
@@ -35,13 +37,15 @@ class LockEntry:
             and isinstance(file_id, int)
             and isinstance(size, int)
             and isinstance(sides, list)
+            and all(isinstance(side, str) for side in sides)
+            and (pin is None or isinstance(pin, int))
         ):
             raise InvalidDataError(f'lock file: bad row for {slug!r} (run: packwright lock)')
-        return cls(slug, title, project_id, file_id, file, size, type_, category, tuple(map(str, sides)))
+        return cls(slug, title, project_id, file_id, file, size, type_, category, tuple(sides), pin)
 
     def to_json(self) -> dict[str, object]:
         """The row as the lock file stores it."""
-        return {
+        row: dict[str, object] = {
             'slug': self.slug,
             'title': self.title,
             'projectID': self.project_id,
@@ -52,3 +56,6 @@ class LockEntry:
             'cat': self.category,
             'sides': list(self.sides),
         }
+        if self.pin is not None:
+            row['pin'] = self.pin
+        return row

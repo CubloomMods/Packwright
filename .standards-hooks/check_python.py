@@ -25,7 +25,7 @@ def sources(repo: Path) -> list[Path]:
     found = []
     for path in sorted(repo.rglob("*.py")):
         parts = path.relative_to(repo).parts
-        if parts[0] not in SKIPPED and not any(part.startswith(".") or part == "__pycache__" for part in parts):
+        if parts[0] not in SKIPPED and parts[:2] != ("gradle", "standards") and not any(part.startswith(".") or part == "__pycache__" for part in parts):
             found.append(path)
     return found
 
@@ -94,7 +94,9 @@ class Classes:
         """The one module imported as `parts`, which may sit under a folder such as `src/`."""
         if parts in self.modules:
             return parts
-        found = [m for m in self.modules if parts and m[-len(parts) :] == parts]
+        if not parts or parts[0] in sys.stdlib_module_names:
+            return None
+        found = [m for m in self.modules if m[-len(parts) :] == parts]
         return found[0] if len(found) == 1 else None
 
     def find(self, module: tuple, parts: tuple, seen: frozenset = frozenset()) -> tuple | None:
@@ -122,6 +124,15 @@ class Classes:
             if key:
                 found.append(key)
         return found
+
+    def is_enum(self, module: tuple, node: ast.ClassDef, seen: frozenset = frozenset()) -> bool:
+        """Whether a class is an enum, directly or through a parent in the project."""
+        if ENUMS & set(base_names(node)):
+            return True
+        return any(
+            key not in seen and self.is_enum(key[0], self.classes[key], seen | {key})
+            for key in self.parents(module, node)
+        )
 
     def inherited(self, module: tuple, owner: ast.ClassDef, method: str) -> bool:
         """Whether a parent class of `owner` documents `method`, which makes a second comment a repeat."""
@@ -186,7 +197,7 @@ def check(repo: Path) -> list[str]:
     for path, tree in trees.items():
         name = path.as_posix()
         classes = [n for n in ast.walk(tree) if isinstance(n, ast.ClassDef)]
-        enums = [c for c in classes if ENUMS & set(base_names(c))]
+        enums = [c for c in classes if classes_of.is_enum(module_name(path), c)]
         only_enums = classes and len(enums) == len(classes)
         in_constants = path.parts[-3:-1] == ("core", "constants")
         if len(classes) > 1 and not only_enums:

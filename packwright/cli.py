@@ -88,8 +88,12 @@ def run(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == 'update':
-        old, new = PinUpdater(GitRemote()).update(Path(args.root))
-        print('already up to date' if old == new else f'packwright {old[:7]} -> {new[:7]}: reinstall the dependencies')
+        url, old, new = PinUpdater(GitRemote()).update(Path(args.root))
+        if old == new:
+            print('already up to date')
+            return 0
+        print(f'packwright {old[:7]} -> {new[:7]}. pip keeps the old code unless you force it:')
+        print(f'  python -m pip install --force-reinstall --no-deps "packwright @ git+{url}@{new}"')
         return 0
 
     config = PackConfig.load(args.root)

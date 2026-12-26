@@ -6,7 +6,8 @@ import os
 import zipfile
 from pathlib import Path
 
-from packwright.core.errors import MissingJarError
+from packwright.core.errors import MissingJarError, PackCheckError
+from packwright.features.pack.check import run_checks
 from packwright.features.pack.lock import read_lock
 from packwright.features.pack.lock_entry import LockEntry
 from packwright.shared.pack_config import PackConfig
@@ -68,9 +69,12 @@ class Packager:
     def build(self, allow_missing_own_mods: bool = False) -> str:
         """Writes the ZIP, replacing an older one of the same version, and returns its path.
 
-        Raises if one of your own jars is not built, unless that is allowed.
+        Raises if `check` finds a problem, or if one of your own jars is not built and that is not allowed.
         """
         c = self.config
+        problems = run_checks(c)
+        if problems:
+            raise PackCheckError('not packaged:\n' + '\n'.join(problems))
         lock = read_lock(c)
         jars = self.own_mod_jars(allow_missing_own_mods)
         c.path(c.dist).mkdir(parents=True, exist_ok=True)

@@ -17,6 +17,8 @@ What users of Packwright get in each release.
 ### Fixed
 
 - `check` reports a lock file that no longer matches a pin or a category of the mod list.
+- `package` refuses to build when `check` finds a problem.
+- A broken lock file or `pyproject.toml` is reported in one line.
 - `resolve` exits with 1 when a mod cannot be resolved.
 
 ## 0.1.0 - 2026-12-22
