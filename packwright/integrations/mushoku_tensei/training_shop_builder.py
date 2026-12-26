@@ -1,7 +1,7 @@
 from collections.abc import Sequence
 
-from packwright.features.economy.training_prices import TrainingPrices
 from packwright.integrations.equivalent_access import items, shops
+from packwright.integrations.mushoku_tensei.training_prices import TrainingPrices
 from packwright.integrations.mushoku_tensei.training_shop import display_name, drop_lines
 from packwright.shared.emc_values import EmcValues
 

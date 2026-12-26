@@ -2,10 +2,9 @@ from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from packwright.features.quests.model import Chapter, Quest, Reward
+    from packwright.features.quests.model import Chapter, Quest
     from packwright.shared.emc_values import EmcValues
 from packwright.features.economy.rewards.reward_event import RewardEvent
-from packwright.features.quests import model as M
 
 
 class RewardSchedule:
@@ -21,16 +20,6 @@ class RewardSchedule:
         """`windows` says in which hours of play each paying chapter is done."""
         self.chapters, self.emc, self.windows = list(chapters), emc_values, windows
         self.generator_ids = [g.id for g in generators]
-
-    def _value(self, reward: Reward) -> tuple:
-        """(kind, emc, generator) of one reward; kind None means it is worth nothing."""
-        if isinstance(reward, M.Voucher):
-            return 'voucher', reward.emc, ''
-        if isinstance(reward, (M.Give, M.GiveStack)):
-            return 'item', self.emc.of(reward.item) * reward.count, ''
-        if isinstance(reward, M.Deed):
-            return 'deed', 0, reward.generator
-        return None, 0, ''
 
     @staticmethod
     def _unlock_order(quests: Sequence[Quest]) -> list[str]:
@@ -54,17 +43,18 @@ class RewardSchedule:
         out = []
         for chapter in self.chapters:
             quests = chapter.quests()
-            paid = [(q, [self._value(r) for r in q.rewards]) for q in quests]
-            if not any(emc or kind == 'deed' for _, values in paid for kind, emc, _ in values):
+            paid = [
+                (q, [i for i in (r.income(self.emc) for r in q.rewards) if i and (i.emc or i.generator)])
+                for q in quests
+            ]
+            if not any(incomes for _, incomes in paid):
                 continue
             if chapter.key not in self.windows:
                 raise ValueError('chapter %s pays EMC but has no window' % chapter.key)
             window, order = self.windows[chapter.key], self._unlock_order(quests)
-            for quest, values in paid:
+            for quest, incomes in paid:
                 hour = window.start + window.duration * (order.index(quest.key) + 1) / len(order)
-                for kind, emc, generator in values:
-                    if emc or kind == 'deed':
-                        out.append(RewardEvent(hour, emc, chapter.key, quest.key, kind, generator))
+                out += [RewardEvent(hour, i.emc, chapter.key, quest.key, i.kind, i.generator) for i in incomes]
         return sorted(out, key=lambda e: (e.hour, e.chapter, e.quest))
 
     def lumps(self) -> list:
@@ -77,12 +67,12 @@ class RewardSchedule:
 
     def grants(self) -> list:
         """(minute, generator index) for every Deed, in time order."""
-        return [(e.hour * 60, self.generator_ids.index(e.generator)) for e in self.events() if e.kind == 'deed']
+        return [(e.hour * 60, self.generator_ids.index(e.generator)) for e in self.events() if e.generator]
 
     def totals(self) -> dict:
         """EMC paid per chapter and kind (deeds count as how many generators they give)."""
         out: dict = {}
         for event in self.events():
             kinds = out.setdefault(event.chapter, {})
-            kinds[event.kind] = kinds.get(event.kind, 0) + (1 if event.kind == 'deed' else event.emc)
+            kinds[event.kind] = kinds.get(event.kind, 0) + (1 if event.generator else event.emc)
         return out

@@ -11,7 +11,7 @@ read here: SCALES_PER_KILL is an input, marked assumed, to be replaced by a meas
 
 from typing import TYPE_CHECKING
 
-from packwright.core.constants.mushoku_tensei import BONES_PER_KILL, DRAGON_BONE
+from packwright.integrations.mushoku_tensei.constants import BONES_PER_KILL, DRAGON_BONE
 
 if TYPE_CHECKING:
     from packwright.shared.emc_values import EmcValues

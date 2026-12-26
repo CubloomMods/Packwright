@@ -1,7 +1,7 @@
 import unittest
 
-from packwright.features.economy.pattern_dropper import PatternDropper
 from packwright.integrations.projecte.exploits import ExploitReport
+from packwright.integrations.projecte.pattern_dropper import PatternDropper
 
 PREFIX = '[00:08:40] [Server thread/WARN] [mo.pr.PECore/]: EMC Exploit: '
 STYLE_A_REAL = (

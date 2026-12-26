@@ -3,11 +3,11 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Haul:
-    """Something a player brings home and burns: `per_hour` of `item`, each worth `emc` (the ProjectE value in this pack)."""
+    """Something a player brings home and burns: `per_hour` of `item`, each worth `emc` (its item value)."""
 
-    item: str
-    emc: int
-    per_hour: float
+    item: str  # item the player brings home
+    emc: int  # EMC one of them is worth
+    per_hour: float  # how many are brought home in an hour
 
     @property
     def emc_per_hour(self) -> float:

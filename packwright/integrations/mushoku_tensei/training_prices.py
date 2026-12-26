@@ -1,10 +1,12 @@
 from collections.abc import Callable, Sequence
 from typing import TYPE_CHECKING
 
+from packwright.integrations.equivalent_access.rewards import Voucher
+
 if TYPE_CHECKING:
     from packwright.features.quests.model import Chapter
     from packwright.shared.emc_values import EmcValues
-from packwright.features.economy.training import table_value
+from packwright.features.economy.table_value import table_value
 from packwright.features.quests import model as M
 
 
@@ -35,7 +37,7 @@ class TrainingPrices:
         self._bounty: dict[str, int] = {}
         for chapter in chapters:
             for quest in chapter.quests():
-                paid = sum(r.emc for r in quest.rewards if isinstance(r, M.Voucher))
+                paid = sum(r.emc for r in quest.rewards if isinstance(r, Voucher))
                 for task in quest.tasks:
                     if isinstance(task, M.Kill):
                         self._bounty[task.entity] = self._bounty.get(task.entity, 0) + paid

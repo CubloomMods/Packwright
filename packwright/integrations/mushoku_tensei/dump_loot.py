@@ -9,7 +9,7 @@ import json
 import zipfile
 from pathlib import Path
 
-from packwright.core.constants.mushoku_tensei import PREFIX
+from packwright.integrations.mushoku_tensei.constants import PREFIX
 
 
 def count_range(functions: list) -> tuple:

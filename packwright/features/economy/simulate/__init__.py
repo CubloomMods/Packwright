@@ -2,8 +2,12 @@
 
 from packwright.features.economy.simulate.active_income import ActiveIncome
 from packwright.features.economy.simulate.efficient_player import EfficientPlayer
-from packwright.features.economy.simulate.path_rows import path_rows
 from packwright.features.economy.simulate.snapshot import Snapshot
 from packwright.features.economy.simulate.timeline import Timeline
 
-__all__ = ['ActiveIncome', 'EfficientPlayer', 'Snapshot', 'Timeline', 'path_rows']
+__all__ = [
+    'ActiveIncome',
+    'EfficientPlayer',
+    'Snapshot',
+    'Timeline',
+]

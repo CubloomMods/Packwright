@@ -14,28 +14,28 @@ REQUIRED = ('name', 'slug', 'version')
 class PackConfig:
     """Everything a pack declares about itself. Paths are relative to `root`."""
 
-    root: str
-    name: str
-    slug: str
-    version: str
-    author: str = 'Unknown'
-    minecraft: str = '1.21.1'
-    loader: str = 'neoforge'
-    loader_version: str = ''
-    project_id: int = 0
-    mod_list: str = 'pack/mods.txt'
-    lock_file: str = 'pack/mods.lock.json'
-    overrides: str = 'pack/overrides'
-    cache: str = 'cache'
-    dist: str = 'dist'
-    own_mods: list[str] = field(default_factory=list)
-    categories: dict[str, str] = field(default_factory=dict)
-    inventory_file: str = 'docs/MOD_INVENTORY.md'
-    inventory_notes: str = ''
+    root: str  # folder that holds packwright.json
+    name: str  # pack name players see
+    slug: str  # name used for the ZIP file
+    version: str  # pack version
+    author: str = 'Unknown'  # who made the pack
+    minecraft: str = '1.21.1'  # Minecraft version the mods must support
+    loader: str = 'neoforge'  # mod loader, such as neoforge
+    loader_version: str = ''  # version of the loader
+    project_id: int = 0  # CurseForge id of the pack, 0 until it has one
+    mod_list: str = 'pack/mods.txt'  # the file that lists the mods
+    lock_file: str = 'pack/mods.lock.json'  # the generated file of exact versions
+    overrides: str = 'pack/overrides'  # folder copied into the player's game
+    cache: str = 'cache'  # folder for downloads
+    dist: str = 'dist'  # folder the ZIP is written to
+    own_mods: list[str] = field(default_factory=list)  # jars you build yourself, as file patterns
+    categories: dict[str, str] = field(default_factory=dict)  # what each group in the mod list is for
+    inventory_file: str = 'docs/MOD_INVENTORY.md'  # where the mod inventory is written
+    inventory_notes: str = ''  # text added at the end of the inventory
 
     @property
     def loader_label(self) -> str:
-        """The loader's name as CurseForge spells it, for example `NeoForge`."""
+        """The loader's name as CurseForge writes it, for example `NeoForge`."""
         return LOADER_LABEL.get(self.loader.lower(), self.loader)
 
     def path(self, relative: str) -> Path:

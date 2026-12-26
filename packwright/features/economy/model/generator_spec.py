@@ -5,12 +5,12 @@ from dataclasses import dataclass
 class GeneratorSpec:
     """A generator the player buys with EMC, which then pays EMC every minute."""
 
-    id: str
-    name: str
-    icon: str
-    base_cost: int
-    income_per_minute: int
-    cost_growth: float = 1.25
+    id: str  # name the config files use for it
+    name: str  # name the player sees
+    icon: str  # item drawn next to it
+    base_cost: int  # EMC for the first one bought
+    income_per_minute: int  # EMC each one pays every minute
+    cost_growth: float = 1.25  # each purchase multiplies the price by this
 
     def __post_init__(self) -> None:
         """Refuses a free generator, one that pays nothing, or a price that would fall with each purchase."""

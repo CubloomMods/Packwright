@@ -1,6 +1,6 @@
-from packwright.features.economy.training_prices import TrainingPrices
+from packwright.integrations.mushoku_tensei.training_prices import TrainingPrices
 from packwright.shared.emc_values import EmcValues
-from tests.features.economy.training.chapter import Chapter
+from tests.integrations.mushoku_tensei.training.chapter import Chapter
 
 
 def prices(**extra: object) -> object:

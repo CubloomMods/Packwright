@@ -5,7 +5,7 @@ between the previous rank's threshold and this rank's, so a player who already h
 
 from collections.abc import Sequence
 
-from packwright.features.economy.rank import Rank
+from packwright.integrations.mushoku_tensei.rank import Rank
 
 
 def build_ranks(natives: Sequence, prices: Sequence) -> tuple:

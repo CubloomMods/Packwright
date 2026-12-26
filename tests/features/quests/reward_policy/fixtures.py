@@ -1,4 +1,5 @@
 from packwright.features.quests.reward_policy import RewardPolicy
+from packwright.integrations.equivalent_access.sigil_rule import SigilRule
 from packwright.shared.emc_values import EmcValues
 from tests.features.quests.fake_chapter import M
 
@@ -21,4 +22,4 @@ def quest(key: str, deps: tuple | list = (), tasks: list | None = None, rewards:
 
 def check(*chapters: object) -> object:
     """Runs the reward rules over these chapters with a 5,000 EMC warning limit."""
-    return RewardPolicy(EMC, item_warn_emc=5_000).check(list(chapters))
+    return RewardPolicy(EMC, item_warn_emc=5_000, rules=[SigilRule()]).check(list(chapters))

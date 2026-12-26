@@ -2,6 +2,7 @@ import unittest
 
 from packwright.core.constants.quests import BACKGROUND_PADDING
 from packwright.integrations.ftbquests import snbt
+from packwright.integrations.mushoku_tensei.teach import Teach
 from tests.features.quests.fake_chapter import FakeChapter, M, demo_quests
 
 
@@ -26,12 +27,12 @@ class SerialisationTests(unittest.TestCase):
         )
 
     def test_teach_reward_is_an_ftb_command_reward_run_as_the_player(self) -> None:
-        text = snbt.reward_snbt(M.Teach('mushoku_tensei:water_ball', 'Learn Water Ball'), 'R')
+        text = snbt.reward_snbt(Teach('mushoku_tensei:water_ball', 'Learn Water Ball'), 'R')
         self.assertIn('type: "command"', text)
         self.assertIn('command: "/execute as {p} run mushoku spell give mushoku_tensei:water_ball"', text)
         self.assertIn('permission_level: 4', text)
         self.assertIn('title: "Learn Water Ball"', text)
-        self.assertNotIn('title', snbt.reward_snbt(M.Teach('a:b'), 'R'))
+        self.assertNotIn('title', snbt.reward_snbt(Teach('a:b'), 'R'))
 
     def test_map_bounds_centre_and_padding(self) -> None:
         bounds = snbt.MapBounds.around(demo_quests())

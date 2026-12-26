@@ -2,9 +2,9 @@
 
 from collections.abc import Iterable, Sequence
 
-from packwright.core.constants.mushoku_tensei import PLAYER
 from packwright.integrations.equivalent_access import conditions, shops
 from packwright.integrations.mushoku_tensei import commands, items
+from packwright.integrations.mushoku_tensei.constants import PLAYER
 from packwright.integrations.mushoku_tensei.library_conditions import LibraryConditions
 from packwright.integrations.mushoku_tensei.native_rules import FactIds
 from packwright.integrations.mushoku_tensei.study_builder import StudyBuilder

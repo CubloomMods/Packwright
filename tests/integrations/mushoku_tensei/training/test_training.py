@@ -1,6 +1,6 @@
 import unittest
 
-from tests.features.economy.training.fixtures import prices
+from tests.integrations.mushoku_tensei.training.fixtures import prices
 
 
 class TrainingTests(unittest.TestCase):

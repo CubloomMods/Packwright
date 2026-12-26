@@ -12,10 +12,10 @@ from dataclasses import dataclass
 class MapBounds:
     """Size and centre (FTB images are positioned by their centre) of a chapter's parchment, in grid units."""
 
-    cx: float
-    cy: float
-    width: float
-    height: float
+    cx: float  # centre of the area, left to right
+    cy: float  # centre of the area, top to bottom
+    width: float  # width in quest map units
+    height: float  # height in quest map units
 
     @classmethod
     def around(cls, quests: Sequence[Quest]) -> MapBounds:

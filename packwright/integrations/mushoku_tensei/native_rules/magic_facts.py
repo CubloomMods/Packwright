@@ -1,4 +1,4 @@
-from packwright.core.constants.mushoku_tensei import (
+from packwright.integrations.mushoku_tensei.constants import (
     MAGIC_ATTACHMENT,
     ORIGIN_ATTACHMENT,
     SWORD_ATTACHMENT,

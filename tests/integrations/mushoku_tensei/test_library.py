@@ -1,7 +1,7 @@
 import unittest
 from types import SimpleNamespace
 
-from packwright.features.economy.ladder import build_ranks
+from packwright.integrations.mushoku_tensei.ladder import build_ranks
 from packwright.integrations.mushoku_tensei.library_builder import LibraryBuilder
 
 RANKS = build_ranks(

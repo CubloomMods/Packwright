@@ -8,9 +8,9 @@ that the Knowledge really is there and refunds otherwise.
 
 from collections.abc import Sequence
 
-from packwright.core.constants.mushoku_tensei import ICON_TIERS
 from packwright.integrations.equivalent_access import conditions, shops
 from packwright.integrations.mushoku_tensei import commands, items
+from packwright.integrations.mushoku_tensei.constants import ICON_TIERS
 from packwright.integrations.mushoku_tensei.library_conditions import LibraryConditions
 from packwright.integrations.mushoku_tensei.native_rules import FactIds
 

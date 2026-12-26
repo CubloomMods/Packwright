@@ -4,6 +4,8 @@ from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 from packwright.core.constants.quests import FEATURED_QUEST_SIZE
+from packwright.integrations.equivalent_access.rewards import Compass, Deed, Scroll, Sigil, Voucher
+from packwright.integrations.mushoku_tensei.teach import Teach
 
 if TYPE_CHECKING:
     from packwright.features.quests.model import Chapter, Quest, Reward, Task
@@ -11,9 +13,9 @@ from functools import singledispatch
 
 from packwright.features.quests import model as M
 from packwright.integrations.equivalent_access import items
+from packwright.integrations.ftbquests.ids import hid, quest_id
 from packwright.integrations.ftbquests.map_bounds import MapBounds
 from packwright.integrations.mushoku_tensei import commands as mineshoku
-from packwright.shared.ids import hid, quest_id
 
 
 def q(text: str) -> str:
@@ -137,7 +139,7 @@ def _(reward: M.GiveStack, rid: str) -> str:
 
 
 @reward_snbt.register
-def _(reward: M.Teach, rid: str) -> str:
+def _(reward: Teach, rid: str) -> str:
     """A reward that teaches a spell by running a command as the player."""
     command = '/execute as {p} run ' + mineshoku.give_spell(reward.spell)
     title = ', title: %s' % q(reward.title) if reward.title else ''
@@ -152,31 +154,31 @@ def _(reward: M.Teach, rid: str) -> str:
 
 
 @reward_snbt.register
-def _(reward: M.Voucher, rid: str) -> str:
+def _(reward: Voucher, rid: str) -> str:
     """An EMC voucher reward."""
     return _mod_item_reward(rid, items.voucher(reward.emc))
 
 
 @reward_snbt.register
-def _(reward: M.Scroll, rid: str) -> str:
+def _(reward: Scroll, rid: str) -> str:
     """A knowledge scroll reward."""
     return _mod_item_reward(rid, items.knowledge_scroll(reward.knowledge_set))
 
 
 @reward_snbt.register
-def _(reward: M.Deed, rid: str) -> str:
+def _(reward: Deed, rid: str) -> str:
     """A generator deed reward."""
     return _mod_item_reward(rid, items.generator_deed(reward.generator))
 
 
 @reward_snbt.register
-def _(reward: M.Compass, rid: str) -> str:
+def _(reward: Compass, rid: str) -> str:
     """A compass reward."""
     return _mod_item_reward(rid, items.surveyor_compass(reward.target))
 
 
 @reward_snbt.register
-def _(reward: M.Sigil, rid: str) -> str:
+def _(reward: Sigil, rid: str) -> str:
     """A summoning sigil reward."""
     return _mod_item_reward(rid, items.summon_sigil(reward.entity))
 

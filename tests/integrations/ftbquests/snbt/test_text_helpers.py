@@ -1,7 +1,7 @@
 import unittest
 
 from packwright.integrations.ftbquests import snbt
-from packwright.shared.ids import hid
+from packwright.integrations.ftbquests.ids import hid
 
 
 class TextHelpersTests(unittest.TestCase):

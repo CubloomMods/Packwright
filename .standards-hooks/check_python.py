@@ -92,6 +92,20 @@ def uncommented(tree: ast.Module, index: dict, is_test: bool):
         yield node
 
 
+def bare_fields(tree: ast.Module, lines: list[str]):
+    """Each dataclass field with no comment on its line or above it, as (line number, class, field)."""
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.ClassDef) or not any("dataclass" in ast.unparse(d) for d in node.decorator_list):
+            continue
+        for field in node.body:
+            if not isinstance(field, ast.AnnAssign):
+                continue
+            beside = "#" in lines[field.end_lineno - 1]
+            above = lines[field.lineno - 2].strip().startswith("#")
+            if not beside and not above:
+                yield field.lineno, node.name, ast.unparse(field.target)
+
+
 def check(repo: Path) -> list[str]:
     """One line for each broken rule."""
     trees = {p: ast.parse(p.read_text(encoding="utf-8"), filename=str(p)) for p in sources(repo)}
@@ -106,6 +120,8 @@ def check(repo: Path) -> list[str]:
                 problems.append(f"{name}: holds {len(classes)} classes, one is allowed (STYLE-003)")
             elif not file_matches(path, classes[0].name):
                 problems.append(f"{name}: is not named after its class {classes[0].name} (STYLE-010)")
+        for line, owner, field in bare_fields(tree, path.read_text(encoding="utf-8").splitlines()):
+            problems.append(f"{name}:{line}: {owner}.{field} has no comment (STYLE-001)")
         for node in uncommented(tree, index, is_test):
             problems.append(f"{name}:{node.lineno}: {node.name} has no doc string (STYLE-001)")
     return problems

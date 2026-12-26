@@ -7,4 +7,4 @@ from packwright.features.quests.model.reward import Reward
 class Scroll(Reward):
     """Rewards a scroll that teaches the player how to create a set of items from EMC."""
 
-    knowledge_set: str
+    knowledge_set: str  # set of items the scroll teaches

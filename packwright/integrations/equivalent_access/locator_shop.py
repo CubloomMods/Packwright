@@ -3,8 +3,8 @@
 from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING
 
-from packwright.features.quests import model as M
 from packwright.integrations.equivalent_access import items, shops
+from packwright.integrations.equivalent_access.rewards import Compass
 
 if TYPE_CHECKING:
     from packwright.features.quests.model import Chapter
@@ -16,7 +16,7 @@ def targets(chapters: Sequence[Chapter]) -> list[str]:
     for chapter in chapters:
         for quest in chapter.quests():
             for reward in quest.rewards:
-                if isinstance(reward, M.Compass) and reward.target not in seen:
+                if isinstance(reward, Compass) and reward.target not in seen:
                     seen.append(reward.target)
     return seen
 

@@ -11,13 +11,13 @@
     "generic/style.md": "fdc65195f1d97cbce7d50603f73c9cd172e404991c274242f608b0b3e32dc21f",
     "generic/testing.md": "ca1689521a9912e8346540fea81e3f68dffdc35f00f5ce605e087aab9667d737",
     "generic/writing-rules.md": "41cb6cc3a32b40345cb67532b2e5346c0c55db5ad1b1a2934308a581576af834",
-    "languages/python.md": "218deb2f1ad58b0e693ed928bff7120d2bdffa78c5cc5033cc9ec5d0803fa327",
+    "languages/python.md": "9f58af0f4cd5104f604b8d4edca29510a1df96adef23a905f331e8dd9713b10b",
     "profiles/python-tool.md": "6f46adf4499cea6cbe0c01af19ae93f77d935586ab15cfd56fa57dac4d53308f"
   },
   "modules": [
     "profiles/python-tool.md"
   ],
-  "ref": "9d420a6e5704fee70ee1154287e4f2478bf3124d",
+  "ref": "d6a2d55926b83ff3aff86540e54a31e983f23111",
   "repository": "https://github.com/Soneka96/engineering-standards.git",
   "resolved_modules": [
     "architectures/feature-first.md",

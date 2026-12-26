@@ -26,7 +26,7 @@ Only what Python does differently.
 - Write the doc comments of STYLE-001 as doc strings.
 - A method that overrides a documented one needs none. Mark it `@override` when the parent is outside the project.
 - A test class has its group name. A test method and the `unittest` fixtures need none.
-- The fields of a dataclass are documented in the class doc string when their names do not say enough.
+- Every dataclass field has a comment, on its line or just above it.
 
 **PY-005 — Command line tools (MUST).**
 - A tool has a `main()` function behind `if __name__ == "__main__":`.

@@ -14,7 +14,7 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
-from packwright.core.constants.mushoku_tensei import CLASS
+from packwright.integrations.mushoku_tensei.constants import CLASS
 
 RANKS = ('F', 'E', 'D', 'C', 'B', 'A', 'S')
 

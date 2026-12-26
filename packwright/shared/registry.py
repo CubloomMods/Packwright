@@ -19,10 +19,10 @@ DEFAULT_DIMENSIONS = frozenset({'minecraft:overworld', 'minecraft:the_nether', '
 class Registry:
     """Every id that exists in the pinned mod set."""
 
-    items: frozenset
-    structures: frozenset
-    entities: frozenset
-    dimensions: frozenset = DEFAULT_DIMENSIONS
+    items: frozenset  # item ids in the game
+    structures: frozenset  # structure ids in the game
+    entities: frozenset  # creature ids in the game
+    dimensions: frozenset = DEFAULT_DIMENSIONS  # dimension ids in the game
     stats: frozenset = frozenset()  # vanilla custom statistics, e.g. minecraft:interact_with_furnace
     extra_items: frozenset = frozenset()  # real items missing from the dump, e.g. those of a mod built in the same pack
     extra_structures: frozenset = frozenset()  # real structures missing from the dump, e.g. a data pack's own

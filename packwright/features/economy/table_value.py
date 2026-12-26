@@ -1,6 +1,4 @@
-"""What a training sigil costs: a little less than the creature is expected to drop as a summon (where Mineshoku's code drops come less often),
-so a sigil is a small win on average and never a loss. The Guild bounty of a kill quest plays no part: it is paid once and a sigil only
-unlocks after a first kill."""
+"""What a creature's loot table is expected to be worth."""
 
 from typing import TYPE_CHECKING
 

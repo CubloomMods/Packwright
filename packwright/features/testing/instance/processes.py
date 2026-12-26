@@ -32,7 +32,7 @@ def parse_process_json(text: str) -> list:
 
 
 def _normal(path_text: object) -> str:
-    """Writes a path one way (forward slashes, lower case) so two spellings compare equal."""
+    """Writes a path one way (forward slashes, lower case) so the same folder written two ways compares equal."""
     return str(path_text).replace('\\', '/').lower()
 
 

@@ -1,4 +1,4 @@
-"""What an item is worth in EMC: ProjectE's own value, unless a pack's custom_emc.json sets one."""
+"""What an item is worth in EMC: the game's baseline value, unless a pack's own file sets one."""
 
 import json
 from pathlib import Path
@@ -13,7 +13,7 @@ class EmcValues:
 
     @classmethod
     def load(cls, baseline: Path, custom: Path) -> EmcValues:
-        """Read ProjectE's baseline and the pack's custom values; custom wins."""
+        """Read the baseline and the pack's own values; the pack's win."""
         values = {e['item']: e['emc'] for e in json.loads(Path(baseline).read_text(encoding='utf-8'))}
         values.update(
             {e['id']: e['emc'] for e in json.loads(Path(custom).read_text(encoding='utf-8')).get('entries', [])}

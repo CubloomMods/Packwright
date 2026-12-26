@@ -9,8 +9,8 @@ from dataclasses import dataclass
 class PolicyReport:
     """What the reward rules found: errors that stop the build and warnings that do not."""
 
-    errors: tuple
-    warnings: tuple
+    errors: tuple  # findings that stop the build
+    warnings: tuple  # findings that are only shown
 
     def unexpected(self, ratchet: set[str]) -> list:
         """The errors not already accepted in the ratchet file."""

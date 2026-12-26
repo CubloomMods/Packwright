@@ -7,4 +7,4 @@ from packwright.features.quests.model.task import Task
 class Biome(Task):
     """Done when the player stands in this biome."""
 
-    biome: str
+    biome: str  # id of the biome

@@ -9,15 +9,15 @@ from packwright.core.errors import AmbiguousJarError, MissingJarError
 class InstanceLayout:
     """Where one pack keeps its test server, test client, lock file and jars."""
 
-    root: Path
-    lock_file: Path
-    jar_cache: Path
-    overrides: Path
-    server_dir: Path
+    root: Path  # the pack folder
+    lock_file: Path  # the pinned mod list
+    jar_cache: Path  # where downloaded mod jars are kept
+    overrides: Path  # the pack files copied into an instance
+    server_dir: Path  # the test server folder
     client_dir: Path  # the folder holding the launcher's `mc` game directory
-    client_game_dir: Path
+    client_game_dir: Path  # the game folder inside the test client
     own_jar_patterns: tuple = ()  # globs relative to root: jars built by the pack's own add-ons
-    loader_version: str = ''
+    loader_version: str = ''  # mod loader version the server runs
 
     def own_jars(self) -> list:
         """One jar per pattern: none means it was not built, several would install a mod twice."""

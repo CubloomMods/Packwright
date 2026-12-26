@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from packwright.features.quests.model import Chapter, Quest, Reward, Task
+    from packwright.features.quests.validate.reward_check import RewardCheck
     from packwright.shared.registry import Registry
 from typing import TYPE_CHECKING
 
@@ -19,23 +20,19 @@ class QuestValidator:
         self,
         registry: Registry,
         problems: Problems,
-        generators: Sequence = (),
-        summonable: Iterable[str] = (),
         starting_items: Iterable[str] = (),
-        spells: Iterable | None = None,
-        conjured: Iterable[str] = (),
+        temporary_items: Iterable[str] = (),
+        reward_checks: Sequence[RewardCheck] = (),
     ) -> None:
-        """Takes what exists in the game and what the pack allows.
+        """`temporary_items` are items that vanish again, so they prove nothing and are no reward.
 
-        With `spells` left out, spell rewards are not checked.
+        `reward_checks` check the rewards of the mods the pack uses.
         """
         self.registry = registry
         self.problems = problems
-        self.generator_ids = {g.id for g in generators}
-        self.summonable = set(summonable)
         self.starting_items = starting_items
-        self.spells = spells  # None = do not check spell rewards
-        self.conjured = conjured
+        self.temporary_items = temporary_items
+        self.reward_checks = reward_checks
 
     def check_chapter(self, chapter: Chapter, quests: Sequence[Quest]) -> None:
         """Add a problem for every mistake in the chapter."""
@@ -69,8 +66,8 @@ class QuestValidator:
         reg = self.registry
         if isinstance(task, M.Item):
             self._item(where, 'task', task.item)
-            if task.item in self.conjured:
-                self.problems.add('%s: %s is conjured by a spell, so holding it proves nothing' % (where, task.item))
+            if task.item in self.temporary_items:
+                self.problems.add('%s: %s is temporary, so holding it proves nothing' % (where, task.item))
             if task.item in self.starting_items and not task.crafted:
                 self.problems.add('%s: %s is owned at login, so the task must be crafted=True' % (where, task.item))
         elif isinstance(task, M.Kill) and task.entity not in reg.entities:
@@ -93,18 +90,9 @@ class QuestValidator:
         """Reports a reward that names something missing or not allowed."""
         if isinstance(reward, (M.Give, M.GiveStack)):
             self._item(where, 'reward', reward.item)
-            if reward.item in self.conjured:
-                self.problems.add('%s: %s is conjured by a spell, so it is not a reward' % (where, reward.item))
-        elif isinstance(reward, M.Teach):
-            if self.spells is not None and reward.spell not in self.spells:
-                self.problems.add('%s: cannot teach unknown spell %s' % (where, reward.spell))
-        elif isinstance(reward, M.Sigil) and reward.entity.split(':')[1] not in self.summonable:
-            self.problems.add('%s: sigil %s is not summonable (economy/data.py SUMMONABLE)' % (where, reward.entity))
-        elif isinstance(reward, M.Deed) and reward.generator not in self.generator_ids:
-            self.problems.add('%s: deed for unknown generator %s' % (where, reward.generator))
-        elif (
-            isinstance(reward, M.Compass)
-            and not reward.target.startswith('#')
-            and reward.target not in self.registry.structures
-        ):
-            self.problems.add('%s: compass target %s is not a known structure' % (where, reward.target))
+            if reward.item in self.temporary_items:
+                self.problems.add('%s: %s is temporary, so it is not a reward' % (where, reward.item))
+        for check in self.reward_checks:
+            found = check.problem(reward)
+            if found:
+                self.problems.add('%s: %s' % (where, found))

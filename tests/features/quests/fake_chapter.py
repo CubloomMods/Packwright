@@ -3,6 +3,7 @@
 from types import SimpleNamespace
 
 from packwright.features.quests import model as M
+from packwright.integrations.equivalent_access.rewards import Voucher
 from packwright.shared.registry import Registry
 
 GENERATORS = (SimpleNamespace(id='workshop'),)
@@ -50,7 +51,7 @@ def demo_quests() -> object:
             1,
             deps=['first'],
             tasks=[M.Item('minecraft:stone', 4, crafted=True)],
-            rewards=[M.Voucher(500)],
+            rewards=[Voucher(500)],
         ),
         M.Quest(
             'last',

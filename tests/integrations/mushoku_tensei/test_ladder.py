@@ -1,7 +1,7 @@
 import unittest
 from types import SimpleNamespace
 
-from packwright.features.economy.ladder import build_ranks, first_spell_stipend, path_cost
+from packwright.integrations.mushoku_tensei.ladder import build_ranks, first_spell_stipend, path_cost
 
 NATIVES = (
     SimpleNamespace(name='low', proficiency=0, knowledge=10),

@@ -13,10 +13,10 @@ if TYPE_CHECKING:
 class ServerRunner:
     """Starts the dedicated server, types the scripted console commands, then stops it. Only ever stops the process it started."""
 
-    instance: GameInstance
-    java_command: list = field(default_factory=list)
-    stop_delay: float = 5.0
-    shutdown_timeout: float = 300.0
+    instance: GameInstance  # the server folder to run in
+    java_command: list = field(default_factory=list)  # the command that starts the server
+    stop_delay: float = 5.0  # seconds to wait after the last command before stopping
+    shutdown_timeout: float = 300.0  # seconds the server gets to close before it is killed
 
     @classmethod
     def for_neoforge(cls, instance: GameInstance, loader_version: str) -> ServerRunner:

@@ -5,12 +5,12 @@ from dataclasses import dataclass
 class Rank:
     """One spell rank: what the player needs to reach it and what the pack charges for it."""
 
-    name: str
-    proficiency: int
+    name: str  # rank as Mineshoku calls it, from elementary to god
+    proficiency: int  # practice in a school, earned by casting, needed for the rank
     knowledge: int  # Knowledge in a school at which this rank's spells open
     previous_knowledge: int  # the previous rank's threshold (0 for the first rank)
     per_knowledge: float  # EMC for each Knowledge point of this rank's Study
-    spell_price: int
+    spell_price: int  # EMC for one spell of this rank
 
     @property
     def knowledge_span(self) -> float:

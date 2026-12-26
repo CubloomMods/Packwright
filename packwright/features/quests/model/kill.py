@@ -7,5 +7,5 @@ from packwright.features.quests.model.task import Task
 class Kill(Task):
     """Done when the player has killed this creature the given number of times."""
 
-    entity: str
-    count: int = 1
+    entity: str  # id of the creature
+    count: int = 1  # how many must be killed

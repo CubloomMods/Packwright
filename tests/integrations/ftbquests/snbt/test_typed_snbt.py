@@ -1,5 +1,6 @@
 import unittest
 
+from packwright.integrations.equivalent_access.rewards import Compass, Deed, Scroll, Sigil, Voucher
 from packwright.integrations.ftbquests import snbt
 from tests.features.quests.fake_chapter import M
 
@@ -21,11 +22,11 @@ class TypedSnbtTests(unittest.TestCase):
 
     def test_each_mod_reward_is_written_as_an_item_with_its_component(self) -> None:
         rewards = [
-            (M.Voucher(500), '"equivalent_access:emc": 500L'),
-            (M.Scroll('s'), '"equivalent_access:set": "s"'),
-            (M.Deed('g'), '"equivalent_access:generator": "g"'),
-            (M.Compass('a:b'), '"equivalent_access:locate": "a:b"'),
-            (M.Sigil('a:b'), '"equivalent_access:summon": "a:b"'),
+            (Voucher(500), '"equivalent_access:emc": 500L'),
+            (Scroll('s'), '"equivalent_access:set": "s"'),
+            (Deed('g'), '"equivalent_access:generator": "g"'),
+            (Compass('a:b'), '"equivalent_access:locate": "a:b"'),
+            (Sigil('a:b'), '"equivalent_access:summon": "a:b"'),
         ]
         for reward, component in rewards:
             self.assertIn(component, snbt.reward_snbt(reward, 'R'))

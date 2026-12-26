@@ -9,10 +9,10 @@ from dataclasses import dataclass
 class Finding:
     """One reward that breaks a rule of the economy."""
 
-    kind: str
-    where: str
-    other: str
-    text: str
+    kind: str  # which rule was broken
+    where: str  # the reward, as chapter/quest
+    other: str  # the quest or item it clashes with
+    text: str  # the sentence shown to the pack author
 
     @property
     def key(self) -> str:

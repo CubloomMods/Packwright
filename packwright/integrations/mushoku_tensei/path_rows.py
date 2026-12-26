@@ -1,7 +1,7 @@
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
-from packwright.features.economy.ladder import path_cost
+from packwright.integrations.mushoku_tensei.ladder import path_cost
 
 if TYPE_CHECKING:
     from packwright.features.economy.simulate.timeline import Timeline

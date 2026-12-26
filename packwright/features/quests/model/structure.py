@@ -7,4 +7,4 @@ from packwright.features.quests.model.task import Task
 class Structure(Task):
     """Done when the player is inside this generated structure."""
 
-    structure: str
+    structure: str  # id of the structure
