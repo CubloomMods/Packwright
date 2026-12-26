@@ -7,6 +7,7 @@ Only what Python does differently.
 **PY-001 — Version and dependencies (MUST).**
 - Declare the oldest supported Python version and every dependency, with pinned versions, in `pyproject.toml`.
 - CI runs the tests on that oldest version.
+- Pin a Git dependency to a commit. A tool may move that commit to the head of a chosen branch.
 
 **PY-002 — Types (MUST).**
 - Every function signature has type hints.
@@ -20,6 +21,7 @@ Only what Python does differently.
 - Indent with four spaces. Do not use wildcard imports.
 - Code is importable as packages. Do not edit `sys.path` to reach it.
 - Shared constants and enums live in `core/constants/` (STYLE-004).
+- Enums may share one file. A file with several enums, or under `core/constants/`, is named after what they hold.
 - A package may re-export its classes from `__init__.py`, so importers name the package.
 
 **PY-004 — Doc strings (MUST).**
@@ -54,6 +56,7 @@ Only what Python does differently.
 - Behaviour with dependencies lives in a class that receives them in its constructor.
 - A feature reaches an external system, such as a file format or a service, through a `typing.Protocol`.
 - Inherit only for a data contract, where each subclass describes its own data.
+- Inheritance that the language or a framework requires is allowed, such as `unittest.TestCase`, `Exception`, `Protocol` and `Enum`.
 - A pure function with no state stays a function.
 
 ```python

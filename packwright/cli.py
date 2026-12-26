@@ -12,7 +12,9 @@ from packwright.features.pack.fetch import fetch_all
 from packwright.features.pack.inventory import write_inventory
 from packwright.features.pack.lock_builder import LockBuilder
 from packwright.features.pack.packager import Packager
+from packwright.features.pack.pin_updater import PinUpdater
 from packwright.integrations.curseforge import CurseForgeDownloads, CurseForgeProjects
+from packwright.integrations.git import GitRemote
 from packwright.shared.pack_config import PackConfig
 
 SAMPLE_CONFIG = {
@@ -71,6 +73,7 @@ def run(argv: list[str] | None = None) -> int:
     package.add_argument('--allow-missing-own-mods', action='store_true')
     sub.add_parser('inventory', help='write the Markdown mod inventory')
     sub.add_parser('check', help='verify the mod list, lock file and overrides agree')
+    sub.add_parser('update', help='move the recorded Packwright commit to the head of the branch the pack follows')
     args = parser.parse_args(argv)
 
     if args.command == 'init':
@@ -82,6 +85,11 @@ def run(argv: list[str] | None = None) -> int:
             else:
                 Path(path).write_text(content + ('\n' if not content.endswith('\n') else ''), encoding='utf-8')
                 print('wrote', rel)
+        return 0
+
+    if args.command == 'update':
+        old, new = PinUpdater(GitRemote()).update(Path(args.root))
+        print('already up to date' if old == new else f'packwright {old[:7]} -> {new[:7]}: reinstall the dependencies')
         return 0
 
     config = PackConfig.load(args.root)

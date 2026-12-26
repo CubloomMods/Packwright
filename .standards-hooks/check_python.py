@@ -7,22 +7,25 @@ It can tell that a comment exists, not that it makes sense. A reviewer does that
 """
 import argparse
 import ast
-import re
+import io
 import sys
+import tokenize
 from pathlib import Path
 
-SKIPPED = {".git", ".venv", ".step-build", ".standards-tool", ".standards-hooks", "ai", "build", "dist", "cache"}
+# Generated or third-party folders at the project's root. `test/` holds game instances.
+SKIPPED = {"ai", "build", "dist", "cache", "test"}
+ENUMS = {"Enum", "IntEnum", "StrEnum", "Flag", "IntFlag", "ReprEnum"}
 # unittest calls these itself, so they carry no news for a reader.
 FIXTURES = {"setUp", "tearDown", "setUpClass", "tearDownClass"}
 FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
 
 
 def sources(repo: Path) -> list[Path]:
-    """The project's own Python files. `test/` holds game instances, so it is left out."""
+    """The project's own Python files: no dot folders and no generated folder at the root."""
     found = []
     for path in sorted(repo.rglob("*.py")):
         parts = path.relative_to(repo).parts
-        if not SKIPPED & set(parts) and parts[0] != "test":
+        if parts[0] not in SKIPPED and not any(part.startswith(".") or part == "__pycache__" for part in parts):
             found.append(path)
     return found
 
@@ -32,12 +35,8 @@ def flat(name: str) -> str:
     return name.replace("_", "").lower()
 
 
-def file_matches(path: Path, name: str) -> bool:
-    """Whether the file is named after the class. The folder's own word may be left out (`errors/config.py`)."""
-    stem, wanted = flat(path.stem), flat(name)
-    if path.stem.startswith("test_"):
-        stem, wanted = stem.removeprefix("test"), wanted.removesuffix("tests")
-    folder = flat(path.parent.name)
+def named(stem: str, wanted: str, folder: str) -> bool:
+    """Whether `stem` is `wanted`, with or without the folder's own word."""
     allowed = {wanted}
     for word in {folder, folder.removesuffix("s")}:
         if word:
@@ -45,84 +44,158 @@ def file_matches(path: Path, name: str) -> bool:
     return stem in allowed
 
 
+def file_matches(path: Path, name: str) -> bool:
+    """Whether the file is named after the class. `test_x.py` may hold `XTests`."""
+    stem, wanted, folder = flat(path.stem), flat(name), flat(path.parent.name)
+    if named(stem, wanted, folder):
+        return True
+    is_suite = path.stem.startswith("test_") and name.endswith("Tests")
+    return is_suite and named(stem.removeprefix("test"), wanted.removesuffix("tests"), folder)
+
+
+def module_name(path: Path) -> tuple[str, ...]:
+    """The dotted parts a file is imported by, from the project's root."""
+    parts = path.with_suffix("").parts
+    return parts[:-1] if parts[-1] == "__init__" else parts
+
+
+class Classes:
+    """Finds the class a base name means, through the importing file's imports."""
+
+    def __init__(self, trees: dict) -> None:
+        """Index every class and import of `trees`, keyed by path relative to the project."""
+        self.modules = {module_name(path): (path, tree) for path, tree in trees.items()}
+        self.classes = {
+            (module, node.name): node
+            for module, (_, tree) in self.modules.items()
+            for node in ast.walk(tree)
+            if isinstance(node, ast.ClassDef)
+        }
+        self.imports = {module: self._imports(module, path, tree) for module, (path, tree) in self.modules.items()}
+
+    @staticmethod
+    def _imports(module: tuple, path: Path, tree: ast.Module) -> dict:
+        """What each imported name of a file stands for, as dotted parts."""
+        names = {}
+        package = module if path.stem == "__init__" else module[:-1]
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    parts = tuple(alias.name.split("."))
+                    names[alias.asname or parts[0]] = parts if alias.asname else parts[:1]
+            elif isinstance(node, ast.ImportFrom):
+                base = package[: len(package) - node.level + 1] if node.level else ()
+                base += tuple(node.module.split(".")) if node.module else ()
+                for alias in node.names:
+                    names[alias.asname or alias.name] = (*base, alias.name)
+        return names
+
+    def _module(self, parts: tuple) -> tuple | None:
+        """The one module imported as `parts`, which may sit under a folder such as `src/`."""
+        if parts in self.modules:
+            return parts
+        found = [m for m in self.modules if parts and m[-len(parts) :] == parts]
+        return found[0] if len(found) == 1 else None
+
+    def find(self, module: tuple, parts: tuple, seen: frozenset = frozenset()) -> tuple | None:
+        """The (module, class name) that `parts` means inside `module`, or None outside the project."""
+        if (module, parts) in seen:
+            return None
+        if len(parts) == 1 and (module, parts[0]) in self.classes:
+            return module, parts[0]
+        target = self.imports[module].get(parts[0])
+        if target is None:
+            return None
+        full = target + parts[1:]
+        for cut in range(len(full) - 1, 0, -1):
+            found = self._module(full[:cut])
+            if found is not None:
+                return self.find(found, full[cut:], seen | {(module, parts)})
+        return None
+
+    def parents(self, module: tuple, node: ast.ClassDef) -> list:
+        """The project's own parents of a class, as (module, class name)."""
+        found = []
+        for base in node.bases:
+            dotted = ast.unparse(base).split("[")[0]
+            key = self.find(module, tuple(dotted.split(".")))
+            if key:
+                found.append(key)
+        return found
+
+    def inherited(self, module: tuple, owner: ast.ClassDef, method: str) -> bool:
+        """Whether a parent class of `owner` documents `method`, which makes a second comment a repeat."""
+        waiting, seen = self.parents(module, owner), set()
+        while waiting:
+            key = waiting.pop()
+            if key in seen:
+                continue
+            seen.add(key)
+            node = self.classes[key]
+            if any(isinstance(m, FUNCTIONS) and m.name == method and ast.get_docstring(m) for m in node.body):
+                return True
+            waiting += self.parents(key[0], node)
+        return False
+
+
 def base_names(node: ast.ClassDef) -> list[str]:
     """The names a class inherits from, without module or generic parts."""
     return [ast.unparse(base).split("[")[0].split(".")[-1] for base in node.bases]
 
 
-def documented_methods(trees: dict) -> dict:
-    """For each class name in the project: the methods it documents, and its bases."""
-    index: dict = {}
-    for tree in trees.values():
-        for node in ast.walk(tree):
-            if isinstance(node, ast.ClassDef):
-                methods = {m.name for m in node.body if isinstance(m, FUNCTIONS) and ast.get_docstring(m)}
-                index[node.name] = (methods, base_names(node))
-    return index
-
-
-def inherited(index: dict, owner: ast.ClassDef, method: str) -> bool:
-    """Whether a parent class of `owner` documents `method`, which makes a second comment a repeat."""
-    waiting, seen = base_names(owner), set()
-    while waiting:
-        name = waiting.pop()
-        if name in seen or name not in index:
-            continue
-        seen.add(name)
-        methods, bases = index[name]
-        if method in methods:
-            return True
-        waiting += bases
-    return False
-
-
-def uncommented(tree: ast.Module, index: dict, is_test: bool):
+def uncommented(tree: ast.Module, module: tuple, classes: Classes, is_test: bool):
     """Each class and function, private and nested ones included, that needs a doc string and has none."""
     owners = {id(m): c for c in ast.walk(tree) if isinstance(c, ast.ClassDef) for m in c.body}
     for node in ast.walk(tree):
         if not isinstance(node, (ast.ClassDef, *FUNCTIONS)) or ast.get_docstring(node):
             continue
         if isinstance(node, FUNCTIONS):
-            if is_test and (node.name.startswith("test_") or node.name in FIXTURES):
+            owner = owners.get(id(node))
+            if is_test and owner and (node.name.startswith("test_") or node.name in FIXTURES):
                 continue
             if any(ast.unparse(d).split(".")[-1] == "override" for d in node.decorator_list):
                 continue
-            if id(node) in owners and inherited(index, owners[id(node)], node.name):
+            if owner and classes.inherited(module, owner, node.name):
                 continue
         yield node
 
 
-def bare_fields(tree: ast.Module, lines: list[str]):
+def bare_fields(tree: ast.Module, source: str):
     """Each dataclass field with no comment on its line or above it, as (line number, class, field)."""
+    tokens = tokenize.generate_tokens(io.StringIO(source).readline)
+    comments = {token.start[0] for token in tokens if token.type == tokenize.COMMENT}
+    lines = source.split("\n")
     for node in ast.walk(tree):
         if not isinstance(node, ast.ClassDef) or not any("dataclass" in ast.unparse(d) for d in node.decorator_list):
             continue
         for field in node.body:
             if not isinstance(field, ast.AnnAssign):
                 continue
-            beside = "#" in lines[field.end_lineno - 1]
-            above = lines[field.lineno - 2].strip().startswith("#")
+            beside = field.lineno in comments or field.end_lineno in comments
+            above = field.lineno - 1 in comments and lines[field.lineno - 2].strip().startswith("#")
             if not beside and not above:
                 yield field.lineno, node.name, ast.unparse(field.target)
 
 
 def check(repo: Path) -> list[str]:
     """One line for each broken rule."""
-    trees = {p: ast.parse(p.read_text(encoding="utf-8"), filename=str(p)) for p in sources(repo)}
-    index = documented_methods(trees)
+    texts = {p.relative_to(repo): p.read_text(encoding="utf-8") for p in sources(repo)}
+    trees = {p: ast.parse(text, filename=str(p)) for p, text in texts.items()}
+    classes_of = Classes(trees)
     problems = []
     for path, tree in trees.items():
-        name = path.relative_to(repo).as_posix()
-        is_test = "tests" in path.relative_to(repo).parts
-        classes = [n for n in tree.body if isinstance(n, ast.ClassDef)]
-        if classes and not all("Enum" in " ".join(base_names(c)) for c in classes):
-            if len(classes) > 1:
-                problems.append(f"{name}: holds {len(classes)} classes, one is allowed (STYLE-003)")
-            elif not file_matches(path, classes[0].name):
-                problems.append(f"{name}: is not named after its class {classes[0].name} (STYLE-010)")
-        for line, owner, field in bare_fields(tree, path.read_text(encoding="utf-8").splitlines()):
+        name = path.as_posix()
+        classes = [n for n in ast.walk(tree) if isinstance(n, ast.ClassDef)]
+        enums = [c for c in classes if ENUMS & set(base_names(c))]
+        only_enums = classes and len(enums) == len(classes)
+        in_constants = path.parts[-3:-1] == ("core", "constants")
+        if len(classes) > 1 and not only_enums:
+            problems.append(f"{name}: holds {len(classes)} classes, one is allowed (STYLE-003)")
+        elif len(classes) == 1 and not (only_enums and in_constants) and not file_matches(repo / path, classes[0].name):
+            problems.append(f"{name}: is not named after its class {classes[0].name} (STYLE-010)")
+        for line, owner, field in bare_fields(tree, texts[path]):
             problems.append(f"{name}:{line}: {owner}.{field} has no comment (STYLE-001)")
-        for node in uncommented(tree, index, is_test):
+        for node in uncommented(tree, module_name(path), classes_of, "tests" in path.parts):
             problems.append(f"{name}:{node.lineno}: {node.name} has no doc string (STYLE-001)")
     return problems
 

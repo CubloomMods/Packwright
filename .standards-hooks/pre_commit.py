@@ -1,9 +1,15 @@
-"""Format and check what is being committed. Installed by install.py; the language adapter sits beside it."""
+"""Format and check what is being committed. Installed by install.py; the language adapter sits beside it.
+
+  pre_commit.py          format and check the staged files (the Git hook)
+  pre_commit.py --all    check every tracked file and change nothing (for CI)
+"""
+import configparser
 import json
 import os
 import pathlib
 import subprocess
 import sys
+import tomllib
 
 HERE = pathlib.Path(__file__).resolve().parent
 # Windows refuses command lines of about 8000 characters through a .bat file.
@@ -37,13 +43,36 @@ def project_python(root):
     return str(own) if own.is_file() else sys.executable
 
 
+def has_mypy_target(root):
+    """Whether the project's mypy settings already name what to check."""
+    keys = {"files", "modules", "packages"}
+    for name in ("mypy.ini", ".mypy.ini", "pyproject.toml", "setup.cfg"):
+        path = root / name
+        if not path.is_file():
+            continue
+        if name == "pyproject.toml":
+            settings = tomllib.loads(path.read_text(encoding="utf-8")).get("tool", {}).get("mypy")
+        else:
+            parser = configparser.ConfigParser(interpolation=None)
+            parser.read(path, encoding="utf-8")
+            settings = parser["mypy"] if parser.has_section("mypy") else None
+        if settings is not None:
+            return bool(keys & set(settings))
+    return False
+
+
 def arguments(root, command, group):
-    """Fill in a command. `{files}` is one comma joined argument and `{files...}` is one argument for each file."""
+    """Fill in a command. `{files}` is one comma joined argument and `{files...}` is one argument for each file.
+
+    `{mypy_target}` is `.` when the project's mypy settings name no target, and nothing otherwise.
+    """
     gradlew = str(root / ("gradlew.bat" if os.name == "nt" else "gradlew"))
     filled = []
     for part in command:
         if part == "{files...}":
             filled += group
+        elif part == "{mypy_target}":
+            filled += [] if has_mypy_target(root) else ["."]
         else:
             part = part.replace("{gradlew}", gradlew).replace("{python}", project_python(root))
             filled.append(part.replace("{files}", ",".join(group)))
@@ -68,11 +97,30 @@ def stop(message):
     return 1
 
 
-def main(root=None, adapter=None):
+def wanted(adapter, paths):
+    """The paths this adapter looks after."""
+    excluded = tuple(adapter.get("exclude", []))
+    return [f for f in paths if f.endswith(adapter["suffix"]) and not f.startswith(excluded)]
+
+
+def check_all(root, adapter):
+    """Check every tracked file without rewriting any."""
+    tracked = wanted(adapter, [n for n in git(root, "ls-files", "-z").split("\0") if n])
+    if not tracked:
+        return 0
+    if run(root, adapter["verify"], tracked):
+        return stop("some files are not formatted, see above.")
+    if run(root, adapter["check"], tracked):
+        return stop("the code check failed, see above.")
+    return 0
+
+
+def main(root=None, adapter=None, everything=False):
     root = pathlib.Path(root or git(".", "rev-parse", "--show-toplevel").strip())
     adapter = adapter or json.loads((HERE / "adapter.json").read_text(encoding="utf-8"))
-    staged = [f for f in names(root, "--cached", "--diff-filter=ACMR")
-              if f.endswith(adapter["suffix"]) and not f.startswith(tuple(adapter.get("exclude", [])))]
+    if everything:
+        return check_all(root, adapter)
+    staged = wanted(adapter, names(root, "--cached", "--diff-filter=ACMR"))
     if not staged:
         return 0
     partial = sorted(set(staged) & set(names(root)))
@@ -88,4 +136,4 @@ def main(root=None, adapter=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(everything="--all" in sys.argv[1:]))

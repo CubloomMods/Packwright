@@ -11,11 +11,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # The sync copies rules, not tools. The ref is the one in .engineering-standards.json.
+      # The sync copies rules, not tools. Its lockfile records the standards commit to run them from.
+      - id: standards
+        run: echo "commit=$(python3 -c 'import json; print(json.load(open("ai/standards.lock.json"))["commit"])')" >> "$GITHUB_OUTPUT"
+
       - uses: actions/checkout@v7
         with:
           repository: Soneka96/engineering-standards
-          ref: d6a2d55926b83ff3aff86540e54a31e983f23111
+          ref: ${{ steps.standards.outputs.commit }}
           path: .standards-tool
 
       - uses: actions/setup-python@v7
@@ -32,14 +35,10 @@ jobs:
           python .standards-tool/tooling/sync.py --repo . --check --source .standards-tool
           python .standards-tool/tooling/check_docs.py --repo .
           python .standards-tool/tooling/check_tasks.py --repo .
-          python .standards-tool/tooling/check_python.py --repo .
           python .standards-tool/tooling/hooks/install.py --repo . --source .standards-tool --check
 
-      - name: Format, lint and types
-        run: |
-          ruff format --check .
-          ruff check .
-          mypy
+      - name: Format, lint, types and comments
+        run: python .standards-hooks/pre_commit.py --all
 
       - name: Tests
         run: python -m unittest discover -s tests -t .

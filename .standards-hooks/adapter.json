@@ -1,10 +1,11 @@
 {
   "suffix": ".py",
   "exclude": [".standards-hooks/", "ai/"],
-  "format": ["{python}", "-m", "ruff", "format", "{files...}"],
+  "format": ["{python}", "-m", "ruff", "format", "--force-exclude", "{files...}"],
+  "verify": ["{python}", "-m", "ruff", "format", "--check", "--force-exclude", "{files...}"],
   "check": [
-    ["{python}", "-m", "ruff", "check", "{files...}"],
-    ["{python}", "-m", "mypy"],
+    ["{python}", "-m", "ruff", "check", "--force-exclude", "{files...}"],
+    ["{python}", "-m", "mypy", "{mypy_target}"],
     ["{python}", ".standards-hooks/check_python.py"]
   ]
 }

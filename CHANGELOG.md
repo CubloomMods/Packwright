@@ -8,6 +8,7 @@ What users of Packwright get in each release.
 
 - The pack engine: quests, economy, shops and mod integrations.
 - `--refresh` for `resolve` and `lock`.
+- `update` moves the Packwright commit a pack records to the head of its branch.
 
 ### Changed
 

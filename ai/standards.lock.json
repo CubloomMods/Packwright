@@ -1,8 +1,9 @@
 {
+  "commit": "56dfde7c02f624717830b9d97fae871ead9c90ba",
   "files": {
     "architectures/feature-first.md": "627c89d8d66db07f9fd9095e4307f129e2d4ba1973ef393c82546ab6d84d247d",
     "generic/answers.md": "8acdce919f67370d4b6dd547c543e73bdfcf5283510a7877f9d0b4f5792eaf93",
-    "generic/commit-checks.md": "151c9c39ca455de40513986fbe608e54b502b77b6627abb3adfb979c9a16a619",
+    "generic/commit-checks.md": "01ec317422fdac5de58588ef7c421d701b6e162a1a409222e5b44ee88365fbc8",
     "generic/documentation.md": "23e6c5b1c354414bd33ca759aa847e9f5c4797b88cae04b9a108f5a34b2917b9",
     "generic/engineering.md": "cea52885a5998e0d71284bd4a3d1060fed72d8917b5e654de98a7518076f5804",
     "generic/git.md": "696fabde43292552d14eae234d33af0bf4d8a20ca013c420edec8851f557b392",
@@ -11,13 +12,13 @@
     "generic/style.md": "fdc65195f1d97cbce7d50603f73c9cd172e404991c274242f608b0b3e32dc21f",
     "generic/testing.md": "ca1689521a9912e8346540fea81e3f68dffdc35f00f5ce605e087aab9667d737",
     "generic/writing-rules.md": "41cb6cc3a32b40345cb67532b2e5346c0c55db5ad1b1a2934308a581576af834",
-    "languages/python.md": "9f58af0f4cd5104f604b8d4edca29510a1df96adef23a905f331e8dd9713b10b",
+    "languages/python.md": "983ee4a7c3de6522d734182dbffc055664e172cfdb4a1202482b26113b306a99",
     "profiles/python-tool.md": "6f46adf4499cea6cbe0c01af19ae93f77d935586ab15cfd56fa57dac4d53308f"
   },
   "modules": [
     "profiles/python-tool.md"
   ],
-  "ref": "d6a2d55926b83ff3aff86540e54a31e983f23111",
+  "ref": "56dfde7c02f624717830b9d97fae871ead9c90ba",
   "repository": "https://github.com/Soneka96/engineering-standards.git",
   "resolved_modules": [
     "architectures/feature-first.md",
@@ -34,5 +35,5 @@
     "languages/python.md",
     "profiles/python-tool.md"
   ],
-  "schema": 2
+  "schema": 3
 }
