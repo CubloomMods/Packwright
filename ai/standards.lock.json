@@ -1,5 +1,5 @@
 {
-  "commit": "f7ba90fc21da7bf680f397d87e3bddf42e0afade",
+  "commit": "f690d112ca0a1301f4e582b4558e4cbf5ccb8bfe",
   "files": {
     "architectures/feature-first.md": "627c89d8d66db07f9fd9095e4307f129e2d4ba1973ef393c82546ab6d84d247d",
     "generic/answers.md": "8acdce919f67370d4b6dd547c543e73bdfcf5283510a7877f9d0b4f5792eaf93",
@@ -12,13 +12,13 @@
     "generic/style.md": "fdc65195f1d97cbce7d50603f73c9cd172e404991c274242f608b0b3e32dc21f",
     "generic/testing.md": "ca1689521a9912e8346540fea81e3f68dffdc35f00f5ce605e087aab9667d737",
     "generic/writing-rules.md": "41cb6cc3a32b40345cb67532b2e5346c0c55db5ad1b1a2934308a581576af834",
-    "languages/python.md": "983ee4a7c3de6522d734182dbffc055664e172cfdb4a1202482b26113b306a99",
+    "languages/python.md": "0f45aadcc3fa8926da3d6e47096786b08e11eac093b12b60dd2064a3fd8c4fdd",
     "profiles/python-tool.md": "6f46adf4499cea6cbe0c01af19ae93f77d935586ab15cfd56fa57dac4d53308f"
   },
   "modules": [
     "profiles/python-tool.md"
   ],
-  "ref": "f7ba90fc21da7bf680f397d87e3bddf42e0afade",
+  "ref": "f690d112ca0a1301f4e582b4558e4cbf5ccb8bfe",
   "repository": "https://github.com/Soneka96/engineering-standards.git",
   "resolved_modules": [
     "architectures/feature-first.md",

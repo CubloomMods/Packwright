@@ -21,7 +21,7 @@ Only what Python does differently.
 - Indent with four spaces. Do not use wildcard imports.
 - Code is importable as packages. Do not edit `sys.path` to reach it.
 - Shared constants and enums live in `core/constants/` (STYLE-004).
-- Enums may share one file. A file with several enums, or under `core/constants/`, is named after what they hold.
+- Enums may share one file. A file with several enums, or under `core/constants/`, is named after what they hold, which overrides STYLE-010.
 - A package may re-export its classes from `__init__.py`, so importers name the package.
 
 **PY-004 — Doc strings (MUST).**

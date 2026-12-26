@@ -3,6 +3,8 @@
   pre_commit.py          format and check the staged files (the Git hook)
   pre_commit.py --all    check every tracked file and change nothing (for CI)
 """
+# A project's mypy settings may reach this copy, and it is not the project's code.
+# mypy: ignore-errors
 import configparser
 import json
 import os
