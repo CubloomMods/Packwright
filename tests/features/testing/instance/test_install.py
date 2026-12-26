@@ -24,10 +24,12 @@ class InstallTests(unittest.TestCase):
         self._tmp.cleanup()
 
     def instance(self, side: str, lister: Callable | None = None) -> object:
+        """A server or client folder whose running processes the test decides."""
         directory = self.layout.server_dir if side == 'server' else self.layout.client_dir
         return GameInstance(self.layout, directory, side, lister or self.stopped)
 
     def names(self, folder: str) -> object:
+        """The file names in a folder, sorted."""
         return sorted(p.name for p in folder.glob('*.jar'))
 
     def test_server_skips_client_only_mods_and_adds_own_jars(self) -> None:
@@ -72,6 +74,7 @@ class InstallTests(unittest.TestCase):
 
     def test_nothing_is_touched_while_the_instance_runs(self) -> None:
         def client_running() -> object:
+            """Pretends the client game is open."""
             return [ProcessInfo(99, 'javaw.exe', 'javaw.exe --gameDir %s' % (self.layout.client_dir / 'mc'))]
 
         client = self.instance('client', client_running)

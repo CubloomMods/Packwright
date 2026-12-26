@@ -9,27 +9,27 @@ def voucher_tier(emc: int) -> str:
 
 
 def voucher(emc: int) -> tuple:
-    """An EMC voucher."""
+    """The item that gives the player this much EMC when used."""
     return 'equivalent_access:emc_voucher_' + voucher_tier(emc), 'equivalent_access:emc', emc
 
 
 def knowledge_scroll(knowledge_set: str) -> tuple:
-    """A scroll that teaches a knowledge set."""
+    """The item that teaches a named set of items when used."""
     return 'equivalent_access:knowledge_scroll', 'equivalent_access:set', knowledge_set
 
 
 def generator_deed(generator: str) -> tuple:
-    """A deed for one generator."""
+    """The item that grants one free generator when used."""
     return 'equivalent_access:generator_deed', 'equivalent_access:generator', generator
 
 
 def surveyor_compass(target: str) -> tuple:
-    """A compass to a structure or tag."""
+    """The compass that points at a structure or a group of structures."""
     return 'equivalent_access:surveyor_compass', 'equivalent_access:locate', target
 
 
 def summon_sigil(entity: str) -> tuple:
-    """A sigil that summons an entity."""
+    """The single-use item that summons a creature."""
     return 'equivalent_access:summon_sigil', 'equivalent_access:summon', entity
 
 

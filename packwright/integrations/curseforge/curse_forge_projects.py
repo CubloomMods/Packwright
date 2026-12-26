@@ -8,7 +8,10 @@ from packwright.integrations.curseforge.web import read_url
 
 
 class CurseForgeProjects:
-    """Project lookups, cached on disk."""
+    """Finds which file of a mod the pack should use.
+
+    Asks CFWidget, a free copy of CurseForge's data, and saves each answer in cache/cf/.
+    """
 
     def __init__(self, cache_dir: str | Path, minecraft: str, loader_label: str, delay: float = 0.7) -> None:
         """Cache under `cache_dir/cf` and only offer files for this version and loader."""
@@ -19,7 +22,10 @@ class CurseForgeProjects:
         self.dir.mkdir(parents=True, exist_ok=True)
 
     def info(self, slug_or_id: str) -> dict:
-        """Project data, cached as cache/cf/<slug>.json."""
+        """What CurseForge knows about a mod, including its files.
+
+        The saved answer is reused for ever, so delete it to see newer releases.
+        """
         path = self.dir / f'{slug_or_id}.json'
         if not path.exists():
             target = slug_or_id if slug_or_id.isdigit() else 'minecraft/mc-mods/' + slug_or_id
@@ -35,7 +41,10 @@ class CurseForgeProjects:
         return sorted(files, key=lambda f: f['uploaded_at'], reverse=True)
 
     def pick(self, info: dict, pin: int | None = None) -> dict:
-        """The newest compatible file, or the pinned one."""
+        """The newest file for this Minecraft version and loader, or the pinned one.
+
+        Raises if there is none.
+        """
         files = self.compatible_files(info)
         title = info.get('title', '?')
         if not files:

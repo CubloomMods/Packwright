@@ -15,6 +15,7 @@ class Chapter:
     group = ''  # group key; '' = default group
 
     def quests(self) -> list[Quest]:
+        """The quests of this chapter. Each chapter must provide them."""
         raise NotImplementedError
 
     def milestones(self) -> list:

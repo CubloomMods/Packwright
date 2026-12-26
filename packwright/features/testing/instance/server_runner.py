@@ -20,7 +20,7 @@ class ServerRunner:
 
     @classmethod
     def for_neoforge(cls, instance: GameInstance, loader_version: str) -> ServerRunner:
-        """A runner for a NeoForge server."""
+        """A runner that starts a NeoForge server with its own start files."""
         args = 'win_args.txt' if os.name == 'nt' else 'unix_args.txt'
         return cls(
             instance,
@@ -58,6 +58,7 @@ class ServerRunner:
 
     @staticmethod
     def _send(process: subprocess.Popen, command: str) -> None:
+        """Types one command into the server's console."""
         assert process.stdin is not None
         process.stdin.write(command + '\n')
         process.stdin.flush()

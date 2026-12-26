@@ -32,6 +32,7 @@ SAMPLE_CONFIG = {
 
 
 def _client(config: PackConfig) -> CurseForgeProjects:
+    """A CurseForge lookup set up for this pack's Minecraft version and loader."""
     return CurseForgeProjects(config.path(config.cache), config.minecraft, config.loader_label)
 
 
@@ -45,7 +46,10 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def run(argv: list[str] | None = None) -> int:
-    """Parse the arguments and run the command."""
+    """Reads the command line and runs one command, returning the exit code.
+
+    Lets expected errors through; `main` prints them.
+    """
     parser = argparse.ArgumentParser(
         prog='packwright', description='Build CurseForgeProjects modpacks from a plain mod list.'
     )

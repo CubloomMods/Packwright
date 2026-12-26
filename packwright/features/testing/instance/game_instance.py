@@ -12,25 +12,26 @@ from packwright.features.testing.instance.processes import dedicated_servers, ja
 
 
 class GameInstance:
-    """One isolated server or client folder."""
+    """One test server or client folder that is separate from your own Minecraft."""
 
     __test__ = False  # not a unittest case
 
     def __init__(self, layout: InstanceLayout, directory: Path, side: str, lister: Callable = list_processes) -> None:
+        """`lister` reports the running processes; tests pass a fake one."""
         self.layout, self.directory, self.side, self._list = layout, Path(directory), side, lister
 
     @property
     def mods_dir(self) -> Path:
-        """Where this instance's mods go."""
+        """The folder the mod jars are copied into."""
         return (self.layout.client_game_dir if self.side == 'client' else self.layout.server_dir) / 'mods'
 
     def running(self) -> list:
-        """The processes using this instance."""
+        """The game processes currently using this folder."""
         processes = self._list()
         return dedicated_servers(processes) if self.side == 'server' else java_processes_in(self.directory, processes)
 
     def ensure_stopped(self) -> None:
-        """Raise if the instance is running."""
+        """Raises if a game is using this folder, so files are never changed under it."""
         found = self.running()
         if found:
             raise InstanceRunningError(

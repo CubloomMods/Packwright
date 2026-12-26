@@ -17,7 +17,7 @@ from packwright.shared.pack_config import PackConfig
 
 
 def pack_layout(root: str | Path = '.') -> InstanceLayout:
-    """Where a pack's instances and jars are."""
+    """Works out where a pack's test server, client and jars are, from its packwright.json."""
     base = Path(root).resolve()
     config = PackConfig.load(base)
     return InstanceLayout(

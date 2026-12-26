@@ -35,16 +35,19 @@ class PackConfig:
 
     @property
     def loader_label(self) -> str:
-        """The loader as CurseForge writes it."""
+        """The loader's name as CurseForge spells it, for example `NeoForge`."""
         return LOADER_LABEL.get(self.loader.lower(), self.loader)
 
     def path(self, relative: str) -> Path:
-        """A path of the pack."""
+        """A file or folder inside the pack."""
         return Path(self.root) / relative
 
     @staticmethod
     def load(root: str | Path = '.') -> PackConfig:
-        """Read packwright.json; unknown or missing keys are errors."""
+        """Reads packwright.json.
+
+        Raises on a missing file, an unknown key or a missing required one.
+        """
         file = Path(root) / 'packwright.json'
         if not file.exists():
             raise ConfigError(f'No packwright.json in {Path(root).resolve()} (run: packwright init)')
@@ -59,4 +62,5 @@ class PackConfig:
 
 
 def _snake(key: str) -> str:
+    """Turns a JSON name like `loaderVersion` into `loader_version`."""
     return ''.join('_' + ch.lower() if ch.isupper() else ch for ch in key)

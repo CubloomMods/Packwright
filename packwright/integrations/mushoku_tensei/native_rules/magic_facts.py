@@ -11,12 +11,12 @@ class MagicFacts:
 
     @staticmethod
     def knowledge(school: str) -> str:
-        """Knowledge needed to learn and use the rank."""
+        """Where the player's knowledge of a school is saved."""
         return '%s.knowledge.%s' % (MAGIC_ATTACHMENT, school)
 
     @staticmethod
     def proficiency(school: str) -> str:
-        """Path of a school's proficiency."""
+        """Where the player's practice in a school is saved."""
         return '%s.proficiency.%s' % (MAGIC_ATTACHMENT, school)
 
     SPELLS = MAGIC_ATTACHMENT + '.spells'
@@ -26,5 +26,5 @@ class MagicFacts:
 
     @staticmethod
     def touki(field: str) -> str:
-        """Path of a Battle Aura value."""
+        """Where one Battle Aura value is saved."""
         return '%s.%s' % (TOUKI_ATTACHMENT, field)

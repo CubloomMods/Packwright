@@ -7,7 +7,7 @@ from packwright.shared.pack_config import PackConfig
 
 
 class LockBuilder:
-    """Resolves the mod list against a mod repository."""
+    """Chooses one exact file for each mod in the mod list, so every build uses the same files."""
 
     def __init__(self, config: PackConfig, repository: ModRepository) -> None:
         """Lock the mods of `config` with files from `repository`."""
@@ -15,11 +15,11 @@ class LockBuilder:
         self.repository = repository
 
     def entries(self) -> list[ModEntry]:
-        """The mod list."""
+        """Reads the mod list the pack author edits."""
         return parse(self.config.path(self.config.mod_list).read_text(encoding='utf-8'))
 
     def build(self) -> list[dict]:
-        """One row for each mod."""
+        """Looks up every listed mod and returns the file to use for each, without saving."""
         rows = []
         for entry in self.entries():
             info = self.repository.info(entry.slug)
@@ -40,7 +40,7 @@ class LockBuilder:
         return rows
 
     def write(self) -> list[dict]:
-        """Build the rows and save the lock file."""
+        """Same as `build`, and saves the result as the lock file."""
         rows = self.build()
         path = self.config.path(self.config.lock_file)
         path.parent.mkdir(parents=True, exist_ok=True)

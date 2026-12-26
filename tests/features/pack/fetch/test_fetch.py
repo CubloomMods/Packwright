@@ -1,6 +1,6 @@
 from packwright.features.pack.fetch import fetch_all
 from tests.features.pack.fetch.downloads import Downloads
-from tests.features.pack.test_pack_fixture import PackFixture
+from tests.features.pack.pack_fixture import PackFixture
 
 
 class FetchTests(PackFixture):

@@ -6,8 +6,11 @@ from packwright.integrations.curseforge.web import read_url
 
 
 class CurseForgeDownloads:
-    """Downloads from CurseForge's file host."""
+    """Fetches mod jars from CurseForge's download server."""
 
     def download(self, file_id: int, name: str) -> bytes:
-        """The content of one file."""
+        """Returns the bytes of one mod file.
+
+        Raises OSError if the server fails or takes over two minutes.
+        """
         return read_url(f'{FILE_HOST}/{file_id // 1000}/{file_id % 1000}/{urllib.parse.quote(name)}', 120)

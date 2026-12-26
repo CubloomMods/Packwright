@@ -5,6 +5,6 @@ from packwright.features.quests.model.task import Task
 
 @dataclass
 class Biome(Task):
-    """Visit a biome."""
+    """Done when the player stands in this biome."""
 
     biome: str

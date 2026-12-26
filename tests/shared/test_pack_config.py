@@ -10,6 +10,7 @@ class PackConfigTests(unittest.TestCase):
     """Class PackConfig behaves correctly"""
 
     def load(self, text: str) -> object:
+        """Loads a config from this text, or from no file when the text is None."""
         with tempfile.TemporaryDirectory() as tmp:
             if text is not None:
                 Path(tmp, 'packwright.json').write_text(text, encoding='utf-8')

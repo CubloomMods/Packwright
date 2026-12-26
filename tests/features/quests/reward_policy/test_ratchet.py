@@ -12,6 +12,7 @@ class RatchetTests(unittest.TestCase):
     """Class Ratchet behaves correctly"""
 
     def report(self) -> object:
+        """A report with exactly one error: a reward that completes a later quest."""
         return check(
             Chapter('a', [quest('give', rewards=[M.Give('minecraft:iron_ingot', 8)])]),
             Chapter('b', [quest('need', tasks=[M.Item('minecraft:iron_ingot', 8)])]),

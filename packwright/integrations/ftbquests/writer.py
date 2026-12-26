@@ -12,16 +12,16 @@ if TYPE_CHECKING:
 
 
 def write_text(path: Path, text: str) -> None:
-    """Write a generated file with fixed line endings."""
+    """Writes a generated file, creating folders, with the same line endings on every system."""
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding='utf-8', newline='\n')
 
 
 class FtbQuestsWriter:
-    """A QuestWriter for FTB Quests."""
+    """Writes a quest book in FTB Quests' files, with a painted background for each chapter."""
 
     def __init__(self, quest_dir: Path, art_dir: Path, group_titles: dict[str, str]) -> None:
-        """Write SNBT under `quest_dir` and backgrounds under `art_dir`."""
+        """Where quest files and background images go, and the sidebar headings."""
         self.quest_dir = quest_dir
         self.art_dir = art_dir
         self.group_titles = group_titles

@@ -12,6 +12,7 @@ from packwright.shared.pack_config import PackConfig
 
 
 def fake_project(pid: int, title: str, files: list) -> object:
+    """What CurseForge would answer for one mod."""
     return {'id': pid, 'title': title, 'files': files}
 
 
@@ -22,6 +23,7 @@ def fake_file(
     versions: tuple = ('1.21.1', 'NeoForge', 'Client', 'Server'),
     type_: str = 'release',
 ) -> object:
+    """One file of a fake mod, by default for NeoForge 1.21.1."""
     return {
         'id': fid,
         'name': name,
@@ -33,6 +35,8 @@ def fake_file(
 
 
 class PackFixture(unittest.TestCase):
+    """A small pack in a temporary folder, with saved answers for two mods so nothing is downloaded."""
+
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
         self.root = self.tmp.name
@@ -79,14 +83,17 @@ class PackFixture(unittest.TestCase):
         self.tmp.cleanup()
 
     def put(self, rel: str, text: str) -> None:
+        """Writes a file into the pack."""
         path = os.path.join(self.root, rel)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         Path(path).write_bytes(text if isinstance(text, bytes) else text.encode())
 
     def cache(self, slug: str, data: dict) -> None:
+        """Saves a fake CurseForge answer for a mod."""
         Path(self.root, 'cache/cf', f'{slug}.json').write_text(json.dumps(data), encoding='utf-8')
 
     def lock(self, mods_txt: str) -> object:
+        """Writes the mod list and locks it."""
         self.put('pack/mods.txt', mods_txt)
         return LockBuilder(
             self.config, CurseForgeProjects(os.path.join(self.root, 'cache'), '1.21.1', 'NeoForge')

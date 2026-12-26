@@ -3,12 +3,13 @@ from ctypes import wintypes
 
 
 def main() -> None:
-    """Run the tool."""
+    """Asks every open test game window to close, so the world is saved. Windows only."""
     u = ctypes.windll.user32
     found: list[int] = []
 
     @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
     def cb(h: int, _lparam: int) -> bool:
+        """Called by Windows for each window; remembers the Minecraft ones."""
         n = u.GetWindowTextLengthW(h)
         if n and u.IsWindowVisible(h):
             b = ctypes.create_unicode_buffer(n + 1)

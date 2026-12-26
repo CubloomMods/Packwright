@@ -12,6 +12,7 @@ class LibraryConditions:
     """The Library's requirements, with the words the player reads."""
 
     def __init__(self, labels: dict[str, str]) -> None:
+        """Takes each school's id and the name players see."""
         self.label = labels  # school id -> display name
 
     def short(self, school: str) -> str:
@@ -19,7 +20,7 @@ class LibraryConditions:
         return SHORT_SCHOOL.get(school, self.label[school])
 
     def proficiency(self, school: str, minimum: float) -> dict:
-        """Require a proficiency in a school."""
+        """Requires practice in a school, worded for the shop screen."""
         return conditions.at_least(
             FactIds.proficiency(school),
             minimum,
@@ -28,7 +29,7 @@ class LibraryConditions:
         )
 
     def knowledge(self, school: str, minimum: float) -> dict:
-        """Require Knowledge of a school."""
+        """Requires study of a school, worded for the shop screen."""
         return conditions.at_least(
             FactIds.knowledge(school),
             minimum,

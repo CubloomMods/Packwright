@@ -7,17 +7,17 @@
     "generic/engineering.md": "cea52885a5998e0d71284bd4a3d1060fed72d8917b5e654de98a7518076f5804",
     "generic/git.md": "696fabde43292552d14eae234d33af0bf4d8a20ca013c420edec8851f557b392",
     "generic/implementation.md": "ef6be25b6d5bf0ad3b84547e2d4ef4a512fe696fce13558226cb85621778317d",
-    "generic/review.md": "0a86052d3b8e4d8442f382e426afbe22470fbaf6483ea4746d4a41b4e38f44d7",
-    "generic/style.md": "90ed4e7456f42cd554d140bb892644930c01b4d0549fa3d22e6ad709b7781095",
+    "generic/review.md": "952f3af60857dd6553ee418bba29dce0f7d4d2e0fe21a08d8479e1e62403920a",
+    "generic/style.md": "fdc65195f1d97cbce7d50603f73c9cd172e404991c274242f608b0b3e32dc21f",
     "generic/testing.md": "ca1689521a9912e8346540fea81e3f68dffdc35f00f5ce605e087aab9667d737",
     "generic/writing-rules.md": "41cb6cc3a32b40345cb67532b2e5346c0c55db5ad1b1a2934308a581576af834",
-    "languages/python.md": "53d18f4d927dc66eac63dfc9b53737b4fedd7897b840cad3803853ab6236e53e",
+    "languages/python.md": "218deb2f1ad58b0e693ed928bff7120d2bdffa78c5cc5033cc9ec5d0803fa327",
     "profiles/python-tool.md": "6f46adf4499cea6cbe0c01af19ae93f77d935586ab15cfd56fa57dac4d53308f"
   },
   "modules": [
     "profiles/python-tool.md"
   ],
-  "ref": "c0d061d29eb9f702777afbf0e093f3305de7430c",
+  "ref": "9d420a6e5704fee70ee1154287e4f2478bf3124d",
   "repository": "https://github.com/Soneka96/engineering-standards.git",
   "resolved_modules": [
     "architectures/feature-first.md",

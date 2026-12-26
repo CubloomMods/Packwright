@@ -4,6 +4,7 @@
   "format": ["{python}", "-m", "ruff", "format", "{files...}"],
   "check": [
     ["{python}", "-m", "ruff", "check", "{files...}"],
-    ["{python}", "-m", "mypy"]
+    ["{python}", "-m", "mypy"],
+    ["{python}", ".standards-hooks/check_python.py"]
   ]
 }

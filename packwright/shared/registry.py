@@ -38,6 +38,7 @@ class Registry:
         """Read the dumps; a dump with a removed mod raises."""
 
         def read_ids(name: str) -> frozenset[str]:
+            """The ids listed in one dump file."""
             return frozenset((data_dir / name).read_text(encoding='utf-8').split())
 
         items = frozenset(json.loads((data_dir / 'all_items.json').read_text(encoding='utf-8'))['items'])
@@ -59,11 +60,11 @@ class Registry:
         return registry
 
     def ids_in_namespaces(self, namespaces: Iterable[str]) -> list[str]:
-        """Ids belonging to these mods."""
+        """The ids that belong to these mods."""
         wanted = set(namespaces)
         everything = self.items | self.structures | self.entities
         return sorted(i for i in everything if i.split(':')[0] in wanted)
 
     def has_item(self, item_id: str) -> bool:
-        """Whether the item exists."""
+        """Whether the game, with this pack's additions, has the item."""
         return item_id in self.items or item_id in self.extra_items

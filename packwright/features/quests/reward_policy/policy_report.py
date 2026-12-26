@@ -7,15 +7,15 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class PolicyReport:
-    """The errors and warnings of one check."""
+    """What the reward rules found: errors that stop the build and warnings that do not."""
 
     errors: tuple
     warnings: tuple
 
     def unexpected(self, ratchet: set[str]) -> list:
-        """Errors the ratchet does not allow."""
+        """The errors not already accepted in the ratchet file."""
         return [f for f in self.errors if f.key not in ratchet]
 
     def stale(self, ratchet: set[str]) -> list[str]:
-        """Ratchet lines that no longer happen."""
+        """Accepted errors that no longer happen, so their lines can be deleted."""
         return sorted(set(ratchet) - {f.key for f in self.errors})

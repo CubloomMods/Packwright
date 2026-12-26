@@ -3,9 +3,10 @@ from packwright.features.economy.simulate.active_income import ActiveIncome
 
 
 class Timeline:
-    """The snapshots of one simulated run."""
+    """The history of one simulated player, used to ask how soon they could afford a price."""
 
     def __init__(self, snapshots: list, active: ActiveIncome | None = None) -> None:
+        """Without `active`, the player is assumed to earn only from generators."""
         self.snapshots = snapshots
         self.active = active or ActiveIncome.none()
 

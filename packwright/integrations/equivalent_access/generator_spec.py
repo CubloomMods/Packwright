@@ -2,7 +2,7 @@ from typing import Protocol
 
 
 class GeneratorSpec(Protocol):
-    """A virtual generator as a pack declares it."""
+    """What a pack must provide to describe a generator."""
 
     id: str
     name: str

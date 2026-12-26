@@ -6,6 +6,7 @@ EMC = EmcValues({'minecraft:iron_ingot': 256, 'minecraft:emerald': 16384, 'minec
 
 
 def quest(key: str, deps: tuple | list = (), tasks: list | None = None, rewards: tuple | list = ()) -> object:
+    """A quest with the given requirements and rewards; the rest does not matter."""
     return M.Quest(
         key=key,
         title=key,
@@ -19,4 +20,5 @@ def quest(key: str, deps: tuple | list = (), tasks: list | None = None, rewards:
 
 
 def check(*chapters: object) -> object:
+    """Runs the reward rules over these chapters with a 5,000 EMC warning limit."""
     return RewardPolicy(EMC, item_warn_emc=5_000).check(list(chapters))

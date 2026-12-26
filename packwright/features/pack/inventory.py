@@ -7,7 +7,7 @@ from packwright.shared.pack_config import PackConfig
 
 
 def write_inventory(config: PackConfig) -> Path:
-    """Write the inventory file and return its path."""
+    """Writes the Markdown list of the pack's mods, grouped by category, and returns its path."""
     lock = read_lock(config)
     out = [
         f'# Mod Inventory ({len(lock)} mods, pinned)\n',

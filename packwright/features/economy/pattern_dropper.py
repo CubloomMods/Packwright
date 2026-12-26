@@ -9,6 +9,7 @@ class PatternDropper:
     """Drops heuristic ("pattern") values that cause exploits, so ProjectE derives those items from their recipes."""
 
     def __init__(self, sources: dict, already_dropped: Iterable[str] = ()) -> None:
+        """Takes where each item's value came from, and the items already dropped by earlier rounds."""
         self.sources = sources
         self.dropped = set(already_dropped)
 

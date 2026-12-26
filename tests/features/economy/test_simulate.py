@@ -5,6 +5,7 @@ from packwright.features.economy.simulate import ActiveIncome, EfficientPlayer
 
 
 def spec(cost: int, income: int) -> object:
+    """A generator with a fixed price, so the timing is easy to work out."""
     return GeneratorSpec('g', 'g', 'minecraft:stone', cost, income, 1.0)
 
 

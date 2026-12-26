@@ -24,6 +24,10 @@ class TrainingPrices:
         code_drops: Callable[..., float],
         namespace: str,
     ) -> None:
+        """`loot_margin` is the share of the expected loot a sigil costs.
+
+        `code_keep` is how often a summoned creature keeps the drops the mod adds in code.
+        """
         self.floor, self.loot_margin, self.code_keep = floor, loot_margin, code_keep
         self.loot, self.emc, self.ranks = loot or {}, emc, ranks or {}
         self.code_drops = code_drops

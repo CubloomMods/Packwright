@@ -12,6 +12,7 @@ def write_dumps(
     structures: object = ('minecraft:village_plains',),
     entities: object = ('minecraft:zombie',),
 ) -> None:
+    """Writes the id dump files a registry reads."""
     (directory / 'all_items.json').write_text(json.dumps({'items': list(items)}))
     (directory / 'structure_ids.txt').write_text('\n'.join(structures))
     (directory / 'entity_ids.txt').write_text('\n'.join(entities))

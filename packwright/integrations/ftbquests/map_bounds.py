@@ -19,7 +19,7 @@ class MapBounds:
 
     @classmethod
     def around(cls, quests: Sequence[Quest]) -> MapBounds:
-        """The parchment that covers these quests."""
+        """The rectangle of background art that fits around all these quests."""
         xs, ys = [quest.x for quest in quests], [quest.y for quest in quests]
         return cls(
             (min(xs) + max(xs)) / 2.0,

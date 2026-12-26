@@ -7,13 +7,14 @@ from PIL import ImageGrab
 
 
 def main() -> None:
-    """Run the tool."""
+    """Saves a screenshot of the test game window to the given path. Windows only."""
     ctypes.windll.shcore.SetProcessDpiAwareness(2)
     u = ctypes.windll.user32
     found: list[int] = []
 
     @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
     def cb(h: int, _lparam: int) -> bool:
+        """Called by Windows for each window; remembers the Minecraft ones."""
         n = u.GetWindowTextLengthW(h)
         if n and u.IsWindowVisible(h):
             b = ctypes.create_unicode_buffer(n + 1)

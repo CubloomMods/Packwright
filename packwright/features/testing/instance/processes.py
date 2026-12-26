@@ -24,7 +24,7 @@ def list_processes() -> list:
 
 
 def parse_process_json(text: str) -> list:
-    """Read the process list PowerShell prints."""
+    """Turns the process list printed by PowerShell into objects."""
     data = json.loads(text) if text.strip() else []
     if isinstance(data, dict):
         data = [data]
@@ -32,6 +32,7 @@ def parse_process_json(text: str) -> list:
 
 
 def _normal(path_text: object) -> str:
+    """Writes a path one way (forward slashes, lower case) so two spellings compare equal."""
     return str(path_text).replace('\\', '/').lower()
 
 

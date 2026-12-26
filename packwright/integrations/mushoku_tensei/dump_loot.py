@@ -13,7 +13,7 @@ from packwright.core.constants.mushoku_tensei import PREFIX
 
 
 def count_range(functions: list) -> tuple:
-    """Lowest and highest count a loot entry gives."""
+    """The smallest and largest number of items a loot entry drops."""
     low: float = 1
     high: float = 1
     for f in functions or ():
@@ -27,7 +27,10 @@ def count_range(functions: list) -> tuple:
 
 
 def parse_table(table: dict) -> list:
-    """The drop pools of a loot table."""
+    """Reduces a loot table to its pools, each with items, chances and counts.
+
+    Raises on a kind of entry it does not understand.
+    """
     pools = []
     for pool in table.get('pools', ()):
         if pool.get('conditions'):
@@ -46,7 +49,7 @@ def parse_table(table: dict) -> list:
 
 
 def dump(jar: str | Path) -> dict:
-    """The loot of every entity in the jar."""
+    """Reads every creature's loot table out of the Mineshoku jar."""
     out = {}
     with zipfile.ZipFile(jar) as z:
         for name in sorted(z.namelist()):

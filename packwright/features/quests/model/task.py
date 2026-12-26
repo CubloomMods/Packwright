@@ -1,3 +1,3 @@
 # ---------------------------------------------------------------- tasks
 class Task:
-    """Something a quest asks of the player."""
+    """The parent of everything a quest can ask the player to do."""

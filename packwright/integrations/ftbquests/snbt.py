@@ -17,16 +17,17 @@ from packwright.shared.ids import hid, quest_id
 
 
 def q(text: str) -> str:
-    """A quoted SNBT string."""
+    """Puts text in quotes for SNBT, FTB Quests' file format, escaping what would break it."""
     return '"' + text.replace('\\', '\\\\').replace('"', '\\"') + '"'
 
 
 def item_snbt(item_id: str, count: int = 1) -> str:
-    """An item stack in SNBT."""
+    """An item and its count, written the way FTB Quests reads them."""
     return '{id: %s, count: %d}' % (q(item_id), count) if count != 1 else '{id: %s}' % q(item_id)
 
 
 def _stack(item_id: str, count: int = 1, components: Sequence = ()) -> str:
+    """An item with extra data, such as which spell a tome holds."""
     comp = (', components: {%s}' % ', '.join('"%s": %s' % kv for kv in components)) if components else ''
     return '{id: "%s", count: %d%s}' % (item_id, count, comp)
 
@@ -39,11 +40,13 @@ def task_snbt(task: Task, tid: str) -> str:
 
 @task_snbt.register
 def _(task: M.Check, tid: str) -> str:
+    """A box the player ticks."""
     return '{id: "%s", type: "checkmark"}' % tid
 
 
 @task_snbt.register
 def _(task: M.Custom, tid: str) -> str:
+    """A task only a command can complete, shown with the quest's title and icon."""
     title = ', title: %s' % q(task.goal) if task.goal else ''
     icon = ', icon: %s' % item_snbt(task.icon) if task.icon else ''
     return '{id: "%s", type: "custom"%s%s}' % (tid, title, icon)
@@ -51,26 +54,31 @@ def _(task: M.Custom, tid: str) -> str:
 
 @task_snbt.register
 def _(task: M.Advancement, tid: str) -> str:
+    """A task for earning an advancement."""
     return '{id: "%s", type: "advancement", advancement: %s, criterion: ""}' % (tid, q(task.advancement))
 
 
 @task_snbt.register
 def _(task: M.Kill, tid: str) -> str:
+    """A task for killing creatures."""
     return '{id: "%s", type: "kill", entity: %s, value: %dL}' % (tid, q(task.entity), task.count)
 
 
 @task_snbt.register
 def _(task: M.Structure, tid: str) -> str:
+    """A task for entering a structure."""
     return '{id: "%s", type: "structure", structure: %s}' % (tid, q(task.structure))
 
 
 @task_snbt.register
 def _(task: M.Biome, tid: str) -> str:
+    """A task for visiting a biome."""
     return '{id: "%s", type: "biome", biome: %s}' % (tid, q(task.biome))
 
 
 @task_snbt.register
 def _(task: M.Item, tid: str) -> str:
+    """A task for having an item, optionally only one the player crafted."""
     return '{id: "%s", type: "item", item: %s%s%s}' % (
         tid,
         item_snbt(task.item),
@@ -81,20 +89,24 @@ def _(task: M.Item, tid: str) -> str:
 
 @task_snbt.register
 def _(task: M.Interact, tid: str) -> str:
+    """A task for right-clicking a block or creature."""
     return '{id: "%s", type: "interaction", interaction_type: "%s", to_interact: %s}' % (tid, task.kind, q(task.target))
 
 
 @task_snbt.register
 def _(task: M.Stat, tid: str) -> str:
+    """A task for a number Minecraft counts, such as jumps."""
     return '{id: "%s", type: "stat", stat: %s, value: %d}' % (tid, q(task.stat), task.value)
 
 
 @task_snbt.register
 def _(task: M.Dimension, tid: str) -> str:
+    """A task for entering a dimension."""
     return '{id: "%s", type: "dimension", dimension: %s}' % (tid, q(task.dimension))
 
 
 def _item_reward(rid: str, stack: str) -> str:
+    """A reward that hands the player one item stack."""
     return '{id: "%s", type: "item", item: %s}' % (rid, stack)
 
 
@@ -113,17 +125,20 @@ def reward_snbt(reward: Reward, rid: str) -> str:
 
 @reward_snbt.register
 def _(reward: M.Give, rid: str) -> str:
+    """A plain item reward."""
     return _item_reward(rid, item_snbt(reward.item, reward.count))
 
 
 @reward_snbt.register
 def _(reward: M.GiveStack, rid: str) -> str:
+    """An item reward carrying extra data."""
     components = [(k, q(v) if isinstance(v, str) else str(v)) for k, v in reward.components.items()]
     return _item_reward(rid, _stack(reward.item, reward.count, components))
 
 
 @reward_snbt.register
 def _(reward: M.Teach, rid: str) -> str:
+    """A reward that teaches a spell by running a command as the player."""
     command = '/execute as {p} run ' + mineshoku.give_spell(reward.spell)
     title = ', title: %s' % q(reward.title) if reward.title else ''
     return (
@@ -138,26 +153,31 @@ def _(reward: M.Teach, rid: str) -> str:
 
 @reward_snbt.register
 def _(reward: M.Voucher, rid: str) -> str:
+    """An EMC voucher reward."""
     return _mod_item_reward(rid, items.voucher(reward.emc))
 
 
 @reward_snbt.register
 def _(reward: M.Scroll, rid: str) -> str:
+    """A knowledge scroll reward."""
     return _mod_item_reward(rid, items.knowledge_scroll(reward.knowledge_set))
 
 
 @reward_snbt.register
 def _(reward: M.Deed, rid: str) -> str:
+    """A generator deed reward."""
     return _mod_item_reward(rid, items.generator_deed(reward.generator))
 
 
 @reward_snbt.register
 def _(reward: M.Compass, rid: str) -> str:
+    """A compass reward."""
     return _mod_item_reward(rid, items.surveyor_compass(reward.target))
 
 
 @reward_snbt.register
 def _(reward: M.Sigil, rid: str) -> str:
+    """A summoning sigil reward."""
     return _mod_item_reward(rid, items.summon_sigil(reward.entity))
 
 
@@ -167,7 +187,7 @@ def group_id(group_key: str) -> str:
 
 
 def chapter_groups_snbt(used_group_keys: set[str], titles: dict[str, str]) -> str:
-    """chapter_groups.snbt for the groups in use."""
+    """The file that lists the sidebar headings actually used by the chapters."""
     entries = [
         '\t\t{id: "%s", title: %s}' % (group_id(key), q(title))
         for key, title in titles.items()
@@ -177,12 +197,15 @@ def chapter_groups_snbt(used_group_keys: set[str], titles: dict[str, str]) -> st
 
 
 def data_snbt() -> str:
-    """data.snbt."""
+    """The book's settings file, which only states its format version."""
     return '{\n\tversion: 13\n}\n'
 
 
 def chapter_snbt(index: int, chapter: Chapter, quests: Sequence[Quest]) -> str:
-    """The file of one chapter."""
+    """The whole file of one chapter.
+
+    `index` is its position in the sidebar.
+    """
     key = chapter.key
     bounds = MapBounds.around(quests)
     lines = [
@@ -206,6 +229,7 @@ def chapter_snbt(index: int, chapter: Chapter, quests: Sequence[Quest]) -> str:
 
 
 def _quest_lines(chapter_key: str, quest: Quest, is_featured: bool) -> list[str]:
+    """The lines of one quest; a chapter's first and last quest are drawn larger."""
     lines = ['\t\t{', '\t\t\ttitle: %s' % q(quest.title)]
     if quest.subtitle:
         lines.append('\t\t\tsubtitle: %s' % q(quest.subtitle))

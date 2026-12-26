@@ -16,9 +16,10 @@ from packwright.integrations.mushoku_tensei.native_rules import FactIds
 
 
 class StudyBuilder:
-    """Builds the Study rows that sell Knowledge."""
+    """Builds the shop rows where players pay EMC to study a school of magic."""
 
     def __init__(self, ranks: Sequence, schools: Sequence[tuple[str, str, str]]) -> None:
+        """Takes the ranks with their prices and the schools with their names."""
         self.ranks, self.label = ranks, {sid: label for sid, label, _ in schools}
         self.conditions = LibraryConditions(self.label)
 
@@ -41,7 +42,7 @@ class StudyBuilder:
         return out
 
     def entry(self, school: str, index: int) -> dict:
-        """The Study row of one school and rank."""
+        """The row that raises one school's knowledge to what one rank needs."""
         rank, name = self.ranks[index], self.label[school]
         fact = FactIds.knowledge(school)
         return shops.study_entry(
@@ -58,5 +59,5 @@ class StudyBuilder:
         )
 
     def entries(self, school: str) -> list:
-        """Every Study row of a school."""
+        """All study rows of a school, lowest rank first."""
         return [self.entry(school, i) for i in range(len(self.ranks))]

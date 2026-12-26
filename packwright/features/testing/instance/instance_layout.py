@@ -7,7 +7,7 @@ from packwright.core.errors import AmbiguousJarError, MissingJarError
 
 @dataclass(frozen=True)
 class InstanceLayout:
-    """The folders and files of the test instances."""
+    """Where one pack keeps its test server, test client, lock file and jars."""
 
     root: Path
     lock_file: Path

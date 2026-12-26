@@ -11,5 +11,5 @@ class Haul:
 
     @property
     def emc_per_hour(self) -> float:
-        """EMC earned in an hour at full efficiency."""
+        """The EMC this loot is worth in an hour, if the player brings all of it home."""
         return self.emc * self.per_hour

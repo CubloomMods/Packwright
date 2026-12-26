@@ -5,6 +5,6 @@ from packwright.features.quests.model.task import Task
 
 @dataclass
 class Structure(Task):
-    """Enter a structure."""
+    """Done when the player is inside this generated structure."""
 
     structure: str

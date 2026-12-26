@@ -5,12 +5,12 @@ from packwright.shared.emc_values import EmcValues
 
 
 def display_name(creature: str) -> str:
-    """A creature id as a name."""
+    """Turns a creature id such as `red_dragon` into `Red Dragon`."""
     return creature.replace('_', ' ').title()
 
 
 def item_name(item: str) -> str:
-    """An item id as a name."""
+    """Turns an item id into a readable name, with dragon scales named by their dragon."""
     name = item.split(':', 1)[1]
     if name.startswith('dragon_scale_'):
         kind = name[len('dragon_scale_') :]

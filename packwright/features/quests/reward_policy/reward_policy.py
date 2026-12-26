@@ -10,13 +10,14 @@ from packwright.features.quests.reward_policy.policy_report import PolicyReport
 
 
 class RewardPolicy:
-    """Economy rules over the whole quest book."""
+    """Finds rewards that spoil the economy, such as one that completes a later quest."""
 
     def __init__(self, emc_values: EmcValues, item_warn_emc: int) -> None:
+        """`item_warn_emc` is the value above which an item reward gets a warning."""
         self.emc, self.item_warn_emc = emc_values, item_warn_emc
 
     def check(self, chapters: Sequence[Chapter]) -> PolicyReport:
-        """Check every reward of the chapters."""
+        """Looks at every reward of the book and reports what breaks a rule."""
         quests = [(chapter.key, quest) for chapter in chapters for quest in chapter.quests()]
         ancestors = {chapter.key: self._ancestors(chapter.quests()) for chapter in chapters}
         item_tasks = [(c, q, t) for c, q in quests for t in q.tasks if isinstance(t, M.Item) and not t.crafted]
@@ -46,6 +47,7 @@ class RewardPolicy:
 
     @staticmethod
     def _ancestors(quests: Sequence[Quest]) -> dict:
+        """For each quest, all the quests that must be done before it."""
         deps = {q.key: set(q.deps) for q in quests}
         out = {}
         for key in deps:
@@ -76,6 +78,7 @@ class RewardPolicy:
         errors: list,
         warnings: list,
     ) -> None:
+        """Reports an item reward that fills a later quest's requirement or is worth too much."""
         for task_chapter, task_quest, task in item_tasks:
             if task.item != reward.item or self._reached_first(chapter_key, quest, task_chapter, task_quest, ancestors):
                 continue
@@ -122,6 +125,7 @@ class RewardPolicy:
         errors: list,
         warnings: list,
     ) -> None:
+        """Reports a sigil that summons a creature a later quest asks the player to kill."""
         for kill_chapter, kill_quest, task in kill_tasks:
             if task.entity != reward.entity:
                 continue

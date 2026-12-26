@@ -5,6 +5,6 @@ from packwright.features.quests.model.reward import Reward
 
 @dataclass
 class Sigil(Reward):
-    """Give a one-time summoning sigil."""
+    """Rewards a single-use item that summons a creature."""
 
     entity: str  # must be on config/equivalent_access/summon.json

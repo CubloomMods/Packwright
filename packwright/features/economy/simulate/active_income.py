@@ -20,11 +20,11 @@ class ActiveIncome:
 
     @classmethod
     def none(cls) -> ActiveIncome:
-        """No active income."""
+        """For a simulated player who only earns from generators."""
         return cls(stages=(), efficiency=0)
 
     def per_minute(self, minute: float) -> float:
-        """Active EMC per minute at this minute."""
+        """What the player earns by playing at that minute, not counting generators."""
         rate = 0.0
         for start, r in zip(self.starts, self.rates, strict=True):
             if minute >= start:

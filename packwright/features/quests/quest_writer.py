@@ -11,4 +11,4 @@ class QuestWriter(Protocol):
     """Writes a quest book in a quest mod's files."""
 
     def write(self, chapters: Sequence[Chapter]) -> None:
-        """Replace the book with these chapters."""
+        """Writes these chapters as the whole quest book, removing what was there."""

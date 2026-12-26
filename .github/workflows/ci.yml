@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: Soneka96/engineering-standards
-          ref: c0d061d29eb9f702777afbf0e093f3305de7430c
+          ref: 9d420a6e5704fee70ee1154287e4f2478bf3124d
           path: .standards-tool
 
       - uses: actions/setup-python@v7
@@ -32,6 +32,7 @@ jobs:
           python .standards-tool/tooling/sync.py --repo . --check --source .standards-tool
           python .standards-tool/tooling/check_docs.py --repo .
           python .standards-tool/tooling/check_tasks.py --repo .
+          python .standards-tool/tooling/check_python.py --repo .
           python .standards-tool/tooling/hooks/install.py --repo . --source .standards-tool --check
 
       - name: Format, lint and types

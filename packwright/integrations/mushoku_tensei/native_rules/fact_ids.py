@@ -14,24 +14,24 @@ class FactIds:
 
     @staticmethod
     def knowledge(school: str) -> str:
-        """Knowledge needed to learn and use the rank."""
+        """The short name shops use for the player's knowledge of a school."""
         return school + '_knowledge'
 
     @staticmethod
     def proficiency(school: str) -> str:
-        """Path of a school's proficiency."""
+        """The short name shops use for the player's practice in a school."""
         return school + '_proficiency'
 
     @staticmethod
     def touki(field: str) -> str:
-        """Path of a Battle Aura value."""
+        """The short name shops use for a Battle Aura value."""
         if field not in TOUKI_FIELDS:
             raise ValueError('Mineshoku saves no Battle Aura field %r' % field)
         return 'touki_' + field
 
     @classmethod
     def path(cls, fact_id: str) -> str:
-        """The saved-data path a fact id names."""
+        """Where in the player's saved data the value behind a short name is stored."""
         fixed = {
             cls.SPELLS: MagicFacts.SPELLS,
             cls.SKILLS: MagicFacts.SKILLS,
@@ -49,5 +49,5 @@ class FactIds:
 
     @classmethod
     def declare(cls, fact_ids: Iterable[str]) -> dict[str, str]:
-        """The `facts` block for these ids."""
+        """Lists each short name with its place in the saved data, as config files need it."""
         return {fact_id: cls.path(fact_id) for fact_id in sorted(set(fact_ids))}

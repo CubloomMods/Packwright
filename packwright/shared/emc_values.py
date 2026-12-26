@@ -5,9 +5,10 @@ from pathlib import Path
 
 
 class EmcValues:
-    """The EMC of every valued item."""
+    """What each item is worth in EMC, so rewards and prices can be compared."""
 
     def __init__(self, values: dict[str, int]) -> None:
+        """Takes a value for each item id."""
         self._values = dict(values)
 
     @classmethod

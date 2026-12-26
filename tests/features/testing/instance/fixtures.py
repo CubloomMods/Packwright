@@ -7,6 +7,7 @@ from packwright.features.testing.instance import (
 
 
 def make_layout(root: Path) -> object:
+    """The folders of a test instance inside a temporary pack."""
     (root / 'cache' / 'jars').mkdir(parents=True)
     (root / 'overrides' / 'config').mkdir(parents=True)
     (root / 'overrides' / 'config' / 'a.toml').write_text('x')

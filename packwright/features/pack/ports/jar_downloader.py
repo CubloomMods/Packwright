@@ -2,7 +2,7 @@ from typing import Protocol
 
 
 class JarDownloader(Protocol):
-    """Fetches the bytes of a locked file."""
+    """Anything that can fetch a mod file, so tests can fake the network."""
 
     def download(self, file_id: int, name: str) -> bytes:
-        """The content of one file."""
+        """Returns the bytes of one mod file."""

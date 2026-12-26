@@ -13,6 +13,7 @@ class RewardsTests(unittest.TestCase):
     """Class Rewards behaves correctly"""
 
     def schedule(self, windows: dict | None) -> object:
+        """The reward schedule of a made-up chapter with the given time windows."""
         return RewardSchedule([FakeChapter()], EmcValues({'minecraft:stone': 3}), GENERATORS, windows)
 
     def test_vouchers_and_items_are_paid_inside_the_window(self) -> None:

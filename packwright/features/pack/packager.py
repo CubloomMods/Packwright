@@ -12,14 +12,17 @@ from packwright.shared.pack_config import PackConfig
 
 
 class Packager:
-    """Makes the ZIP of one pack."""
+    """Builds the ZIP a player imports into CurseForge.
+
+    It lists the mods by id, so no one else's jar is copied into it.
+    """
 
     def __init__(self, config: PackConfig) -> None:
-        """Package the pack of `config`."""
+        """Takes the pack to package."""
         self.config = config
 
     def manifest(self, lock: list[dict]) -> dict:
-        """CurseForge's manifest.json."""
+        """The file list CurseForge reads to download the mods on import."""
         c = self.config
         return {
             'minecraft': {
@@ -38,7 +41,7 @@ class Packager:
 
     @staticmethod
     def modlist_html(lock: list[dict]) -> str:
-        """CurseForge's modlist.html."""
+        """The clickable mod list shown on the pack's CurseForge page."""
         items = '\n'.join(
             f'<li><a href="https://www.curseforge.com/projects/{r["projectID"]}">{r["title"]} ({r["file"]})</a></li>'
             for r in lock
@@ -62,7 +65,10 @@ class Packager:
         return sorted(out, key=lambda pair: pair[1])
 
     def build(self, allow_missing_own_mods: bool = False) -> str:
-        """Write dist/<slug>-<version>.zip and return its path."""
+        """Writes the ZIP, replacing an older one of the same version, and returns its path.
+
+        Raises if one of your own jars is not built, unless that is allowed.
+        """
         c = self.config
         lock = read_lock(c)
         jars = self.own_mod_jars(allow_missing_own_mods)

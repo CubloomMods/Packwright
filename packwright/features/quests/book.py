@@ -12,6 +12,7 @@ class Book:
     """Collects quests of one chapter. col/row are grid cells (3 quest-units apart)."""
 
     def __init__(self) -> None:
+        """Starts an empty chapter."""
         self.quests: list[Quest] = []
 
     def add(

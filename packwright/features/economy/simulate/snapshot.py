@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Snapshot:
-    """The player's EMC and income at one minute."""
+    """What the simulated player had at one moment: time, saved EMC and generator income."""
 
     minute: float
     balance: float

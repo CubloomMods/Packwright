@@ -11,10 +11,10 @@ if TYPE_CHECKING:
 
 
 class QuestBuilder:
-    """One build of a quest book."""
+    """Checks a quest book and then writes it for the quest mod."""
 
     def __init__(self, validator: QuestValidator, writer: QuestWriter) -> None:
-        """Check with `validator`, write with `writer`."""
+        """`validator` collects the mistakes; `writer` produces the files."""
         self.validator = validator
         self.writer = writer
 

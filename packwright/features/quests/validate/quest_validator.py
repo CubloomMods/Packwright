@@ -25,6 +25,10 @@ class QuestValidator:
         spells: Iterable | None = None,
         conjured: Iterable[str] = (),
     ) -> None:
+        """Takes what exists in the game and what the pack allows.
+
+        With `spells` left out, spell rewards are not checked.
+        """
         self.registry = registry
         self.problems = problems
         self.generator_ids = {g.id for g in generators}
@@ -56,10 +60,12 @@ class QuestValidator:
                 self._reward(where, reward)
 
     def _item(self, where: str, what: str, item_id: str) -> None:
+        """Reports an item id that does not exist in the game."""
         if not self.registry.has_item(item_id):
             self.problems.add('%s: unknown item %s (%s)' % (where, item_id, what))
 
     def _task(self, where: str, task: Task) -> None:
+        """Reports a task that names something missing or that the player cannot do."""
         reg = self.registry
         if isinstance(task, M.Item):
             self._item(where, 'task', task.item)
@@ -84,6 +90,7 @@ class QuestValidator:
                 self.problems.add('%s: unsupported interaction kind %s' % (where, task.kind))
 
     def _reward(self, where: str, reward: Reward) -> None:
+        """Reports a reward that names something missing or not allowed."""
         if isinstance(reward, (M.Give, M.GiveStack)):
             self._item(where, 'reward', reward.item)
             if reward.item in self.conjured:

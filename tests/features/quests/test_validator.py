@@ -5,6 +5,7 @@ from tests.features.quests.fake_chapter import GENERATORS, FakeChapter, M, small
 
 
 def validate(quests: list, chapter: object = None, starting: frozenset = frozenset({'ftbquests:book'})) -> object:
+    """The mistakes found in these quests."""
     chapter = chapter or FakeChapter()
     problems = Problems()
     QuestValidator(
@@ -14,6 +15,7 @@ def validate(quests: list, chapter: object = None, starting: frozenset = frozens
 
 
 def quest(**kw: object) -> object:
+    """A valid quest, with any field replaced by the test."""
     base = dict(key='q', title='Q', icon='minecraft:stone', x=0, y=0)
     base.update(kw)
     return M.Quest(**base)

@@ -5,7 +5,7 @@ from packwright.features.quests.model.task import Task
 
 @dataclass
 class Stat(Task):
-    """Reach a vanilla custom statistic (e.g. minecraft:interact_with_furnace)."""
+    """Done when a number Minecraft counts for the player, such as jumps, reaches a value."""
 
     stat: str
     value: int = 1

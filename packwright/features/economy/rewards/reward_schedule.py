@@ -18,6 +18,7 @@ class RewardSchedule:
         generators: Sequence,
         windows: dict,
     ) -> None:
+        """`windows` says in which hours of play each paying chapter is done."""
         self.chapters, self.emc, self.windows = list(chapters), emc_values, windows
         self.generator_ids = [g.id for g in generators]
 
@@ -38,6 +39,7 @@ class RewardSchedule:
         depth = {}
 
         def of(key: str) -> int:
+            """How many quests must be done before this one can start."""
             if key not in depth:
                 depth[key] = 1 + max((of(d) for d in deps.get(key, ())), default=-1)
             return depth[key]
@@ -45,7 +47,10 @@ class RewardSchedule:
         return [q.key for q in sorted(quests, key=lambda q: (of(q.key), quests.index(q)))]
 
     def events(self) -> list:
-        """Every paying reward, in time order."""
+        """Every reward worth EMC, with the estimated hour the player gets it.
+
+        Raises if a paying chapter has no time window.
+        """
         out = []
         for chapter in self.chapters:
             quests = chapter.quests()

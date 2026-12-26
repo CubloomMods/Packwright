@@ -18,7 +18,7 @@ class TrainingShopBuilder:
         self.unlock_kills = unlock_kills
 
     def entry(self, category: str, creature: str) -> dict:
-        """The row of one creature."""
+        """The row that sells the sigil of one creature."""
         return shops.training_entry(
             entry_id=creature,
             category=category,

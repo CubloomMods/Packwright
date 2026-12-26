@@ -37,6 +37,7 @@ class ServerRunnerTests(unittest.TestCase):
             layout = make_layout(Path(tmp))
 
             def busy() -> object:
+                """Pretends a server is already running."""
                 return [ProcessInfo(7, 'java.exe', 'java.exe nogui net.neoforged')]
 
             runner = ServerRunner(GameInstance(layout, layout.server_dir, 'server', busy), ['never-run'])

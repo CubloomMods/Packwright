@@ -9,5 +9,5 @@ def hid(seed: str) -> str:
 
 
 def quest_id(chapter_key: str, quest_key: str) -> str:
-    """The stable id of a quest."""
+    """The quest's FTB Quests id, the same on every build so player progress is kept."""
     return hid('quest:%s:%s' % (chapter_key, quest_key))

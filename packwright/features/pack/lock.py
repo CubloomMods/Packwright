@@ -6,5 +6,5 @@ from packwright.shared.pack_config import PackConfig
 
 
 def read_lock(config: PackConfig) -> list[dict]:
-    """The saved lock file."""
+    """Loads the lock file: the exact file chosen for each mod."""
     return json.loads(config.path(config.lock_file).read_text(encoding='utf-8'))

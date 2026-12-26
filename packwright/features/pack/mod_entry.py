@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class ModEntry:
-    """One line of the mod list."""
+    """One mod the pack wants: its CurseForge name, category and, optionally, a fixed file."""
 
     slug: str
     category: str

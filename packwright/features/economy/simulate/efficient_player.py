@@ -22,12 +22,13 @@ class EfficientPlayer:
         self.grants = sorted(grants)
 
     def run(self, horizon_hours: float = 700) -> Timeline:
-        """Simulate until the horizon."""
+        """Plays the given hours, always buying the generator that pays for itself soonest."""
         owned = [0] * len(self.generators)
         minute, balance, passive = 0.0, float(self.starting_emc), float(self.base_income)
         snapshots = [Snapshot(minute, balance, passive)]
 
         def cost(i: int) -> float:
+            """What the next copy of generator `i` costs, given how many are owned."""
             return self.generators[i].base_cost * self.generators[i].cost_growth ** owned[i]
 
         grants = list(self.grants)

@@ -1,3 +1,3 @@
 # ---------------------------------------------------------------- rewards
 class Reward:
-    """Something a quest gives."""
+    """The parent of everything a quest can hand to the player."""

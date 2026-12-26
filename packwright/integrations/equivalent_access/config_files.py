@@ -8,7 +8,7 @@ from packwright.integrations.equivalent_access.generator_spec import GeneratorSp
 
 
 def generator(spec: GeneratorSpec) -> dict:
-    """One entry of generators.json."""
+    """One generator in the form Equivalent Access reads it."""
     return {
         'id': spec.id,
         'name': spec.name,
@@ -36,7 +36,7 @@ def stat_milestone(
 
 
 def fact_milestone(milestone_id: str, requires: list, task: str | None, commands: list[str], message: str = '') -> dict:
-    """A milestone that completes when its conditions hold."""
+    """Runs commands once the player's own data meets the conditions."""
     out = {'id': milestone_id, 'requires': requires, 'task': task, 'commands': commands}
     if message:
         out['message'] = message
@@ -44,6 +44,7 @@ def fact_milestone(milestone_id: str, requires: list, task: str | None, commands
 
 
 def milestones(facts: dict | None, entries: list) -> dict:
+    """The whole milestones.json: the player values to watch and what each one triggers."""
     return {'facts': facts, 'milestones': entries}
 
 
@@ -57,27 +58,27 @@ def summon(entities: list[str], no_loot: bool, cut_items: list[str], keep: float
 
 
 def locator(emc_cost: int, search_radius_chunks: int) -> dict:
-    """locator.json."""
+    """What a compass search costs and how far it looks."""
     return {'emcCost': emc_cost, 'searchRadiusChunks': search_radius_chunks}
 
 
 def income(base_emc_per_minute: int, interval_ticks: int) -> dict:
-    """income.json."""
+    """The EMC every player earns without generators, and how often it is paid."""
     return {'baseEmcPerMinute': base_emc_per_minute, 'intervalTicks': interval_ticks}
 
 
 def chat_filters(hidden: list[str]) -> dict:
-    """chat_filters.json."""
+    """The chat lines Equivalent Access should hide from the player."""
     return {'hide': hidden}
 
 
 def generators(specs: Iterable) -> dict:
-    """generators.json."""
+    """The list of generators the player can buy."""
     return {'generators': [generator(s) for s in specs]}
 
 
 def write(config_dir: Path, files: dict) -> None:
-    """Write each named file into the config folder."""
+    """Writes each named config file into the mod's config folder, replacing it."""
     config_dir.mkdir(parents=True, exist_ok=True)
     for name, content in files.items():
         with open(config_dir / name, 'w', encoding='utf-8', newline='\n') as f:

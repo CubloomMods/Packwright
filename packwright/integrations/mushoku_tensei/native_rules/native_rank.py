@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class NativeRank:
-    """What Mineshoku demands for one rank."""
+    """How much practice and study Mineshoku itself requires for one spell rank."""
 
     name: str
     proficiency: int  # school proficiency needed to cast a spell of this rank

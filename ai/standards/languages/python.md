@@ -20,13 +20,12 @@ Only what Python does differently.
 - Indent with four spaces. Do not use wildcard imports.
 - Code is importable as packages. Do not edit `sys.path` to reach it.
 - Shared constants and enums live in `core/constants/` (STYLE-004).
-- One module may hold a family of small value types, such as the variants of one record. This narrows STYLE-003.
+- A package may re-export its classes from `__init__.py`, so importers name the package.
 
 **PY-004 — Doc strings (MUST).**
 - Write the doc comments of STYLE-001 as doc strings.
-- An overriding method needs none when the method it overrides is documented.
-- A test class has its group name, and a test method needs none.
-- A function nested inside another function is private.
+- A method that overrides a documented one needs none. Mark it `@override` when the parent is outside the project.
+- A test class has its group name. A test method and the `unittest` fixtures need none.
 - The fields of a dataclass are documented in the class doc string when their names do not say enough.
 
 **PY-005 — Command line tools (MUST).**
@@ -41,13 +40,15 @@ Only what Python does differently.
 - Start a process with an argument list and `check=True`, without a shell.
 
 **PY-007 — Tests (MUST).**
-- Tests use `unittest` under `tests/`, in a `test_<module>.py` for the module they test.
-- A group of TEST-009 is a `TestCase` class named `<Subject>Tests` whose doc string is the group name.
+- Tests use `unittest` under `tests/`, in a `test_<subject>.py` for the `<Subject>Tests` class it holds.
+- A module with several subjects gets a folder under `tests/` named after it, with one file for each.
+- The doc string of the class is the group name of TEST-009.
 
 **PY-008 — Format and analysis (MUST).**
 - Format and lint with `ruff`.
 - Check types with `mypy`.
-- CI fails on a finding.
+- Check comments, classes and file names with the standards' `check_python.py`.
+- CI and the commit hook fail on a finding.
 
 **PY-009 — Classes and contracts (MUST).**
 - Behaviour with dependencies lives in a class that receives them in its constructor.

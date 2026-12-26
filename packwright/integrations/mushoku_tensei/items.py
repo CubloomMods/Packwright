@@ -2,12 +2,12 @@
 
 
 def spell_tome(spell: dict) -> dict:
-    """A tome of one spell."""
+    """The tome of one spell, used as a shop icon."""
     return {'id': 'mushoku_tensei:spell_tome', 'count': 1, 'components': {'mushoku_tensei:spell': spell}}
 
 
 def treatise(school: str, tier: int) -> dict:
-    """A treatise of a school and tier."""
+    """The study book of a school and tier, used as a shop icon."""
     return {
         'id': 'mushoku_tensei:treatise',
         'count': 1,

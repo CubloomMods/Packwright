@@ -5,7 +5,7 @@ from packwright.features.quests.model.reward import Reward
 
 @dataclass
 class Give(Reward):
-    """Give an item."""
+    """Rewards a plain item."""
 
     item: str
     count: int = 1

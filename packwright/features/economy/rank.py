@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Rank:
-    """One spell rank with its thresholds and prices."""
+    """One spell rank: what the player needs to reach it and what the pack charges for it."""
 
     name: str
     proficiency: int
