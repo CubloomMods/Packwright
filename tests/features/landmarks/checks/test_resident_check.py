@@ -37,6 +37,16 @@ class ResidentCheckTests(unittest.TestCase):
         template.put((3, 0, 3), BlockState('minecraft:air'))
         self.assertIn('no floor', ResidentCheck().problems(self.resident((3, 1, 3)), template)[0])
 
+    def test_problems_names_a_resident_over_an_unlisted_floor(self) -> None:
+        template = self.flat()
+        del template.blocks[(3, 0, 3)]
+        self.assertIn('no floor', ResidentCheck().problems(self.resident((3, 1, 3)), template)[0])
+
+    def test_problems_names_a_resident_on_the_bottom_layer(self) -> None:
+        template = self.flat()
+        template.put((1, 0, 1), BlockState('minecraft:air'))
+        self.assertIn('no floor', ResidentCheck().problems(self.resident((1, 0, 1)), template)[0])
+
 
 if __name__ == '__main__':
     unittest.main()

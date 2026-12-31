@@ -8,7 +8,7 @@ class ResidentCheck:
     """Each resident stands on a block, with room for its body and head."""
 
     def problems(self, landmark: Landmark, template: Template) -> list[str]:
-        """Residents inside a block or over nothing."""
+        """Residents inside a block, or over air or an unlisted position, where the world could hold anything."""
         found = []
         for slot in landmark.residents:
             for x, y, z in slot.positions:
@@ -16,7 +16,7 @@ class ResidentCheck:
                 floor = template.block((x, y - 1, z))
                 if not all(self.open(state.name if state else AIR) for state in body):
                     found.append(f'{slot.name} at {[x, y, z]} stands inside a block')
-                elif floor is not None and floor.name == AIR:
+                elif floor is None or floor.name == AIR:
                     found.append(f'{slot.name} at {[x, y, z]} has no floor')
         return found
 
