@@ -16,6 +16,10 @@ class LandmarkSettingsTests(unittest.TestCase):
             with self.assertRaises(ConfigError):
                 LandmarkSettings.parse(data)
 
+    def test_parse_rejects_a_text_where_a_list_belongs(self) -> None:
+        with self.assertRaises(ConfigError):
+            LandmarkSettings.parse({'places': 'p', 'monsterRadius': 1, 'margin': 1, 'released': 'inn'})
+
 
 if __name__ == '__main__':
     unittest.main()

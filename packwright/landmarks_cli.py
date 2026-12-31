@@ -93,6 +93,7 @@ def run_landmarks(config: PackConfig, args: argparse.Namespace) -> int:
 def build(places: SteadingsPlaces, templates: TemplateFile, check_only: bool) -> int:
     """Rebuilds each recipe; saves a building only when its blocks or entities differ."""
     different = []
+    built_buildings = []
     recipes = RecipeFile(templates)
     for place in places.ids():
         template = places.load(place).template
@@ -104,7 +105,10 @@ def build(places: SteadingsPlaces, templates: TemplateFile, check_only: bool) ->
         print(f'{place}: {"matches its recipe" if same else "differs from its recipe"}')
         if not same:
             different.append(place)
-            if not check_only:
-                templates.write(built, template)
-                print(f'  saved {template}')
+            built_buildings.append((built, template))
+    # Every recipe has built by now, so a broken one leaves all buildings as they were.
+    if not check_only:
+        for built, template in built_buildings:
+            templates.write(built, template)
+            print(f'saved {template}')
     return 1 if check_only and different else 0

@@ -2,6 +2,7 @@
 
 from collections.abc import Sequence
 
+from packwright.core.errors import InvalidDataError
 from packwright.features.landmarks.checks.place_check import PlaceCheck
 from packwright.features.landmarks.ports import PlaceSource, TemplateStore
 
@@ -19,7 +20,11 @@ class Checker:
         """Each place with its problems."""
         found = {}
         for place in self.places.ids():
-            landmark = self.places.load(place)
-            template = self.templates.read(landmark.template)
+            try:
+                landmark = self.places.load(place)
+                template = self.templates.read(landmark.template)
+            except InvalidDataError as error:
+                found[place] = [str(error)]
+                continue
             found[place] = [problem for check in self.checks for problem in check.problems(landmark, template)]
         return found

@@ -47,6 +47,13 @@ class RecipeFileTests(unittest.TestCase):
             with self.assertRaises(InvalidDataError):
                 self.read(data)
 
+    def test_read_rejects_bad_positions_widths_and_no_steps(self) -> None:
+        for step in ({'part': 'a.nbt', 'at': [1, 2]}, {'margin': {'width': '2', 'block': 'a:b'}}):
+            with self.assertRaises(InvalidDataError):
+                self.read({'steps': [step]})
+        with self.assertRaises(InvalidDataError):
+            self.read({'steps': []})
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -31,6 +31,9 @@ class LandmarkSettings:
         unknown = sorted(set(data) - set(required) - set(optional))
         if missing or unknown:
             raise ConfigError(f'packwright.json "landmarks": missing {missing}, unknown {unknown}')
+        texts = [key for key in optional if not isinstance(data.get(key, []), list)]
+        if texts:
+            raise ConfigError(f'packwright.json "landmarks": {texts} must be lists')
         return LandmarkSettings(
             data['places'],
             data['monsterRadius'],

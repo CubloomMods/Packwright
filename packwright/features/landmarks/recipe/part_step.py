@@ -25,6 +25,7 @@ class PartStep:
             raise InvalidDataError(f'the part at {list(self.at)} overlaps another at {list(taken[0])}')
         for at in taken:
             template.block_data.pop(at, None)
+        template.entities = [entity for entity in template.entities if entity.block not in copy.blocks]
         if not template.blocks:
             template.data_version = self.part.data_version
         template.blocks |= copy.blocks

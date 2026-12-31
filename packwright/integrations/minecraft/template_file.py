@@ -23,7 +23,7 @@ class TemplateFile:
                 raise InvalidDataError('the root tag is not a compound')
             read_value(stream, STRING)
             return self.parse(cast(dict, read_value(stream, COMPOUND)))
-        except (OSError, EOFError, zlib.error, KeyError, IndexError, TypeError, InvalidDataError) as error:
+        except (OSError, EOFError, zlib.error, KeyError, IndexError, TypeError, ValueError, AttributeError) as error:
             raise InvalidDataError(f'{path}: not a readable structure file ({error})') from error
 
     def parse(self, root: dict) -> Template:
