@@ -60,6 +60,8 @@ class SteadingsPlaces:
     def create(self, place: str, name: str, size: tuple[int, int, int], no_monster_spawns: int) -> None:
         """A flat grass floor with air above, and a landmark file with no residents or loot yet."""
         folder = self.folder / place
+        if folder.exists():
+            raise InvalidDataError(f'{folder} already exists')
         template = Template(size)
         for x in range(size[0]):
             for z in range(size[2]):

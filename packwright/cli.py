@@ -16,6 +16,8 @@ from packwright.features.pack.packager import Packager
 from packwright.features.pack.pin_updater import PinUpdater
 from packwright.integrations.curseforge import CurseForgeDownloads, CurseForgeProjects
 from packwright.integrations.git import GitRemote
+from packwright.landmarks_cli import add_parser as add_landmarks_parser
+from packwright.landmarks_cli import run_landmarks
 from packwright.shared.pack_config import PackConfig
 
 SAMPLE_CONFIG = {
@@ -80,6 +82,7 @@ def run(argv: list[str] | None = None) -> int:
     update.add_argument(
         '--force', action='store_true', help='move even if the branch does not contain the recorded commit'
     )
+    add_landmarks_parser(sub)
     args = parser.parse_args(argv)
 
     if args.command == 'init':
@@ -105,6 +108,8 @@ def run(argv: list[str] | None = None) -> int:
         return 0
 
     config = PackConfig.load(args.root)
+    if args.command == 'landmarks':
+        return run_landmarks(config, args)
     if args.command == 'resolve':
         cf = _client(config, args.refresh)
         failed = False

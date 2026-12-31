@@ -34,6 +34,43 @@ packwright package           # dist/<slug>-<version>.zip
 | `package` | Runs `check`, then builds the ZIP. `ownMods` jars go to `overrides/mods`. |
 | `inventory` | Writes a Markdown mod inventory grouped by category. |
 | `check` | Verifies mod list, lock file and overrides agree, pins and categories included; flags jars in `overrides/`. |
+| `landmarks ...` | Starts, builds, checks, renames and ships places; see [Landmarks](#landmarks). |
+
+### Landmarks
+A place is a folder with a `landmark.json` (Steadings), its building (`.nbt`), its `loot/` tables and, optionally, a `recipe.json`.
+
+| Command | What it does |
+|---|---|
+| `landmarks new <id> <name>` | Starts an empty place on flat ground. |
+| `landmarks build [--check]` | Builds each place that has a recipe; `--check` only compares. |
+| `landmarks check` | Reports anchors, flat edges, monster radius, chests, residents and replaceable blocks. |
+| `landmarks rename <old> <new>` | Changes an id in folders, files and loot ids, ships, and lists text still naming it. |
+| `landmarks ship` | Copies every place into the pack's `config/steadings`. |
+
+A pack sets them up in `packwright.json`:
+
+```json
+"landmarks": {
+  "places": "docs/design/places",
+  "monsterRadius": 48,
+  "margin": 2,
+  "replaceable": ["minecraft:stone"],
+  "released": [],
+  "mentions": ["tools", "tests"]
+}
+```
+
+A recipe is a list of steps, applied in order:
+
+```json
+{"steps": [
+  {"part": "parts/house.nbt", "at": [0, 0, 0]},
+  {"margin": {"width": 2, "block": "minecraft:grass_block", "properties": {"snowy": "false"}}},
+  {"fill": {"from": [3, 0, 0], "to": [5, 0, 1], "block": "minecraft:gravel"}}
+]}
+```
+
+A part may not overlap an earlier one unless its step has `"over": true`.
 
 ### The mod list
 ```
