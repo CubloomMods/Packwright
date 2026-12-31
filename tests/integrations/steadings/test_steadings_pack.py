@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 from packwright.core.errors import InvalidDataError
+from packwright.integrations.minecraft.template_file import TemplateFile
 from packwright.integrations.steadings.steadings_pack import SteadingsPack
 from packwright.integrations.steadings.steadings_places import SteadingsPlaces
 
@@ -20,7 +21,7 @@ class SteadingsPackTests(unittest.TestCase):
         (self.place / 'inn.nbt').write_bytes(b'building')
         (self.place / 'loot' / 'food.json').write_bytes(b'{}\r\n')
         self.write('steadings:inn/food')
-        self.pack = SteadingsPack(SteadingsPlaces(self.root / 'places'), self.root / 'overrides')
+        self.pack = SteadingsPack(SteadingsPlaces(self.root / 'places', TemplateFile()), self.root / 'overrides')
 
     def write(self, table: str) -> None:
         """Saves the landmark file with one loot slot on the given table."""
@@ -57,17 +58,17 @@ class SteadingsPackTests(unittest.TestCase):
         self.assertEqual(len(self.pack.present()), 3)
 
     def test_load_reads_the_slots_and_positions(self) -> None:
-        landmark = SteadingsPlaces(self.root / 'places').load('inn')
+        landmark = SteadingsPlaces(self.root / 'places', TemplateFile()).load('inn')
         self.assertEqual((landmark.anchor, landmark.no_monster_spawns), ((1, 2, 3), 48))
         self.assertEqual(landmark.residents[0].positions, ((4, 1, 4),))
 
     def test_load_rejects_a_missing_building_or_field(self) -> None:
         (self.place / 'inn.nbt').unlink()
         with self.assertRaises(InvalidDataError):
-            SteadingsPlaces(self.root / 'places').load('inn')
+            SteadingsPlaces(self.root / 'places', TemplateFile()).load('inn')
         (self.place / 'landmark.json').write_text('{}', encoding='utf-8')
         with self.assertRaises(InvalidDataError):
-            SteadingsPlaces(self.root / 'places').load('inn')
+            SteadingsPlaces(self.root / 'places', TemplateFile()).load('inn')
 
 
 if __name__ == '__main__':
