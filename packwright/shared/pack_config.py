@@ -32,6 +32,7 @@ class PackConfig:
     categories: dict[str, str] = field(default_factory=dict)  # what each group in the mod list is for
     inventory_file: str = 'docs/MOD_INVENTORY.md'  # where the mod inventory is written
     inventory_notes: str = ''  # text added at the end of the inventory
+    landmarks: dict = field(default_factory=dict)  # the folder of places and the numbers they must meet
 
     @property
     def loader_label(self) -> str:
