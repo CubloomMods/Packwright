@@ -45,7 +45,15 @@ class SteadingsPackTests(unittest.TestCase):
         self.assertEqual(files[config / 'loot_tables' / 'inn' / 'food.json'], b'{}\n')
 
     def test_wanted_rejects_a_loot_table_without_a_file(self) -> None:
-        for table in ('steadings:inn/gold', 'steadings:other/food', 'minecraft:inn/food'):
+        for table in (
+            'steadings:inn/gold',
+            'steadings:other/food',
+            'minecraft:inn/food',
+            'steadings:inn/rooms/food',
+            'steadings:food',
+            'steadings:inn/food.json',
+            'steadings:inn/Food',
+        ):
             self.write(table)
             with self.assertRaises(InvalidDataError):
                 self.pack.wanted('inn')

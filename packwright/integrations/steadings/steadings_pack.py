@@ -19,10 +19,9 @@ class SteadingsPack:
         landmark = self.places.load(place)
         folder = landmark.template.parent
         loot = sorted((folder / 'loot').glob('*.json'))
-        names = {path.stem for path in loot}
+        tables = {f'steadings:{place}/{path.stem}' for path in loot}
         for slot in landmark.loot:
-            namespace, _, table = slot.table.partition(':')
-            if namespace != 'steadings' or table.split('/')[0] != place or table.split('/')[-1] not in names:
+            if slot.table not in tables:
                 raise InvalidDataError(f'{folder}: loot table {slot.table} has no file in loot/')
         files = {
             self.config / 'landmarks' / f'{place}.json': self.text(folder / 'landmark.json'),
