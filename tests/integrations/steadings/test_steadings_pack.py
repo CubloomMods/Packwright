@@ -67,8 +67,14 @@ class SteadingsPackTests(unittest.TestCase):
 
     def test_load_reads_the_slots_and_positions(self) -> None:
         landmark = SteadingsPlaces(self.root / 'places', TemplateFile()).load('inn')
-        self.assertEqual((landmark.anchor, landmark.no_monster_spawns), ((1, 2, 3), 48))
+        self.assertEqual((landmark.anchor, landmark.no_monster_spawns, landmark.y_offset), ((1, 2, 3), 48, 0))
         self.assertEqual(landmark.residents[0].positions, ((4, 1, 4),))
+
+    def test_load_reads_the_vertical_offset(self) -> None:
+        path = self.place / 'landmark.json'
+        data = json.loads(path.read_text(encoding='utf-8')) | {'yOffset': -1}
+        path.write_text(json.dumps(data), encoding='utf-8')
+        self.assertEqual(SteadingsPlaces(self.root / 'places', TemplateFile()).load('inn').y_offset, -1)
 
     def test_load_rejects_a_missing_building_or_field(self) -> None:
         (self.place / 'inn.nbt').unlink()

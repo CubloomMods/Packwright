@@ -40,6 +40,7 @@ class SteadingsPlaces:
                     for name, slot in data.get('loot', {}).items()
                 ),
                 no_monster_spawns=data.get('noMonsterSpawns', 0),
+                y_offset=int(data.get('yOffset', 0)),
             )
         except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
             raise InvalidDataError(f'{folder}: not a readable place ({error!r})') from error

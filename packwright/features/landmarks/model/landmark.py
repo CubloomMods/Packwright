@@ -25,3 +25,5 @@ class Landmark:
     loot: tuple[LootSlot, ...]
     # How far around the place monsters cannot spawn; 0 when they can.
     no_monster_spawns: int
+    # How far the building is moved up when placed; -1 puts its lowest layer under the ground.
+    y_offset: int = 0

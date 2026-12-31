@@ -1,4 +1,5 @@
 import unittest
+from dataclasses import replace
 from pathlib import Path
 
 from packwright.features.landmarks.checks.border_check import BorderCheck
@@ -35,6 +36,19 @@ class BorderCheckTests(unittest.TestCase):
         template = self.flat()
         template.put((2, 1, 2), BlockState('minecraft:bricks'))
         self.assertEqual(BorderCheck(2).problems(self.place(), template), [])
+
+    def test_problems_reads_the_ground_of_a_sunk_building_from_its_second_layer(self) -> None:
+        template = self.flat()
+        for x in range(5):
+            for z in range(5):
+                template.put((x, 1, z), BlockState('minecraft:grass_block'))
+        sunk = replace(self.place(), y_offset=-1)
+        self.assertEqual(BorderCheck(2).problems(sunk, template), [])
+        self.assertIn('16 columns', BorderCheck(1).problems(self.place(), template)[0])
+
+    def test_problems_counts_a_trench_beside_a_sunk_building(self) -> None:
+        sunk = replace(self.place(), y_offset=-1)
+        self.assertIn('16 columns', BorderCheck(1).problems(sunk, self.flat())[0])
 
 
 if __name__ == '__main__':
