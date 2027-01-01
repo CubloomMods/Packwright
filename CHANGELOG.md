@@ -10,13 +10,12 @@ What users of Packwright get in each release.
 - Value files for Equivalent Access 0.2, with prices by variant.
 - Compass files for Equivalent Access 0.2, for places found by structure or command.
 - Skill school files for Equivalent Access 0.2, and Mineshoku magic schools built from them.
-- A spell in a school file carries the mod's description and chant, and a school's `gates` in `schools.json`
-  puts a line on a rank's seal.
-- A pack's `content/economy/spell_effects.json` gives spells short lines with icons. Practice and study requirements read
-  "Proficiency" and "Knowledge" beside their school's picture, and a spell's mana has its own badge.
+- A spell in a school file carries the mod's description and chant.
+- A school's `gates` in `schools.json` puts a line on a rank's seal.
+- A pack's `content/economy/spell_effects.json` gives spells short lines with icons.
+- Practice and study requirements show their school's picture, and a spell's mana its own badge.
 - Bestiary files for Equivalent Access 0.2 that give chosen creatures a Summoning Sigil and milestones.
-- Chronicle files for Equivalent Access, with a pack's own stories and Keepsake rewards. They need the build of the mod
-  that calls holdings stories.
+- Chronicle files for a pack's own stories and Keepsake rewards, needing the mod build with stories.
 - Reward files for Equivalent Access 0.2.
 - The pack engine: quests, economy, shops and mod integrations.
 - `packwright landmarks` starts, builds, checks, renames and ships a pack's places.
