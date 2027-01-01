@@ -22,16 +22,18 @@ class PlayTests(unittest.TestCase):
         steps = mock.Mock()
         steps.client.install_mods.return_value = 3
         steps.call.return_value = 0
-        self.assertEqual(run_play(self.config, steps.client, steps.build, steps.call), 0)
+        steps.find.return_value = ['pmc']
+        self.assertEqual(run_play(self.config, steps.client, steps.build, steps.call, steps.find), 0)
         order = [name for name, _, _ in steps.mock_calls]
-        wanted = ['client.ensure_stopped', 'build', 'client.install_mods', 'client.install_overrides', 'call']
+        wanted = ['client.ensure_stopped', 'find', 'build', 'client.install_mods', 'client.install_overrides', 'call']
         self.assertEqual(order, wanted)
 
     def test_returns_the_games_exit_code_from_the_client_folder(self) -> None:
         steps = mock.Mock()
         steps.client.install_mods.return_value = 0
         steps.call.return_value = 7
-        self.assertEqual(run_play(self.config, steps.client, steps.build, steps.call), 7)
+        steps.find.return_value = ['pmc']
+        self.assertEqual(run_play(self.config, steps.client, steps.build, steps.call, steps.find), 7)
         self.assertEqual(steps.call.call_args.kwargs['cwd'].parts[-2:], ('test', 'client'))
         steps.build.assert_called_once_with(self.config)
 
@@ -39,18 +41,14 @@ class PlayTests(unittest.TestCase):
         steps = mock.Mock()
         steps.client.ensure_stopped.side_effect = InstanceRunningError('running')
         with self.assertRaises(InstanceRunningError):
-            run_play(self.config, steps.client, steps.build, steps.call)
+            run_play(self.config, steps.client, steps.build, steps.call, steps.find)
         steps.build.assert_not_called()
         steps.call.assert_not_called()
 
     def test_the_game_is_started_with_the_packs_loader(self) -> None:
-        command = launch_command('21.1.1', {'portablemc': 'pmc'}.get)
+        command = launch_command(['pmc'], '21.1.1')
         wanted = ['pmc', '--main-dir', 'main', 'start', 'neoforge::21.1.1', '--mc-dir', 'mc']
         self.assertEqual(command, [*wanted, '--username', 'DevTester', '--jvm-arg=-Xmx6G'])
-
-    def test_without_a_launcher_script_it_runs_through_python(self) -> None:
-        command = launch_command('21.1.1', {'python': 'py'}.get)
-        self.assertEqual(command[:3], ['py', '-m', 'portablemc'])
 
 
 if __name__ == '__main__':

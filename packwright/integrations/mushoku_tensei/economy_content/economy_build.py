@@ -6,7 +6,7 @@ from packwright.core.content_file import read_json
 from packwright.integrations.equivalent_access import config_files
 from packwright.integrations.equivalent_access.bestiary_files import bestiary_files
 from packwright.integrations.equivalent_access.stories_file import stories_file
-from packwright.integrations.mushoku_tensei.economy_content import skill_icons
+from packwright.integrations.mushoku_tensei.economy_content import owned_folders, skill_icons
 from packwright.integrations.mushoku_tensei.economy_content.compass_list import compass_file
 from packwright.integrations.mushoku_tensei.economy_content.creature_list import creatures
 from packwright.integrations.mushoku_tensei.economy_content.item_values import item_values
@@ -28,6 +28,7 @@ def build_economy(config: PackConfig) -> str:
     mod_config = overrides / 'config' / 'equivalent_access'
 
     content = item_values(values, read_json(folder / 'gear.json'), spells)
+    owned_folders.clear(overrides)
     config_files.write(mod_config / 'economy' / 'values', {values['file']: content})
     config_files.write(mod_config / 'skills', school_files(schools, values['tomes']['byRank'], spells, names))
     models = skill_icons.model_files(pictures(schools, spells))
