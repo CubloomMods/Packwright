@@ -9,3 +9,4 @@ Every task of Packwright, its status and its pull requests. An ID is never reuse
 | [0003](tasks/0003.md) | Support Mineshoku 0.2.0 | In review | [5](https://github.com/CubloomMods/Packwright/pull/5) |
 | [0004](tasks/0004.md) | Landmark tools | In progress | |
 | [0005](tasks/0005.md) | Write the files of Equivalent Access 0.2 | In review | [#8](https://github.com/CubloomMods/Packwright/pull/8) |
+| [0006](tasks/0006.md) | Call holdings stories | In progress | |
