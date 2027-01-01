@@ -9,7 +9,7 @@ What users of Packwright get in each release.
 - Value files for Equivalent Access 0.2, with prices by variant.
 - Compass files for Equivalent Access 0.2, for places found by structure or command.
 - Skill school files for Equivalent Access 0.2, and Mineshoku magic schools built from them.
-- Bestiary files for Equivalent Access 0.2 that give chosen creatures a Summoning Sigil.
+- Bestiary files for Equivalent Access 0.2 that give chosen creatures a Summoning Sigil and milestones.
 - Estate files for Equivalent Access 0.2, with a pack's own holdings.
 - Reward files for Equivalent Access 0.2.
 - The pack engine: quests, economy, shops and mod integrations.
