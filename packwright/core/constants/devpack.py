@@ -11,3 +11,5 @@ MOD_CATEGORY = 'dev'
 NOT_THE_MOD = ('-sources.jar', '-javadoc.jar', '-dev.jar')
 # Where a jar says which mods are in it, newest form first.
 MOD_METADATA = ('META-INF/neoforge.mods.toml', 'META-INF/mods.toml')
+# A flavour name names a folder under run/, so it may hold nothing that leads elsewhere.
+FLAVOUR_NAME = r'[A-Za-z0-9_-]+'

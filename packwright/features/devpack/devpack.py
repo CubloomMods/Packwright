@@ -1,4 +1,5 @@
 import json
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -45,7 +46,7 @@ class Devpack:
     def flavour(self, name: str, seen: tuple[str, ...] = ()) -> Flavour:
         """The flavour with what it extends: another flavour by name, or a modpack by its folder."""
         file = self.root / names.FLAVOURS / f'{name}.json'
-        if not file.is_file():
+        if not re.fullmatch(names.FLAVOUR_NAME, name) or not file.is_file():
             raise DevpackError(f'no flavour "{name}"; there are: {", ".join(self.names()) or "none"}')
         if name in seen:
             raise DevpackError(f'flavours extend each other in a loop: {" -> ".join((*seen, name))}')

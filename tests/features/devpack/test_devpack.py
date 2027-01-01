@@ -70,6 +70,13 @@ class DevpackTests(unittest.TestCase):
         overrides = self.load().flavour('more').overrides
         self.assertEqual([folder.name for folder in overrides], ['base', 'more'])
 
+    def test_flavour_name_that_leads_elsewhere_is_refused(self) -> None:
+        self.write('outside.json', {})
+        self.write('flavours/up.json', {'extends': '../outside'})
+        for name in ('../outside', str(self.root / 'outside'), 'up'):
+            with self.subTest(name=name), self.assertRaises(DevpackError):
+                self.load().flavour(name)
+
     def test_flavour_refuses_what_cannot_be_read(self) -> None:
         self.write('flavours/loop.json', {'extends': 'back'})
         self.write('flavours/back.json', {'extends': 'loop'})
