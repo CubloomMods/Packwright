@@ -159,15 +159,15 @@ def _curseforge(config: PackConfig, refresh: bool) -> ModRepository:
 
 def run_devpack(
     start: str,
-    name: str,
+    name: str | None = None,
     extra: Sequence[str] = (),
     refresh: bool = False,
     call: Callable[..., int] = subprocess.call,
     find: Callable[[], list[str]] = find_launcher,
 ) -> int:
-    """Prepares the flavour and opens the game. Returns the game's exit code."""
+    """Prepares the flavour, or the default one, and opens the game. Returns the game's exit code."""
     devpack = Devpack.load(Devpack.find(start))
-    run = FlavourRun(devpack, devpack.flavour(name))
+    run = FlavourRun(devpack, devpack.named(name))
     # Looked up before anything changes, so a missing launcher costs nothing.
     launcher = find()
     print('client mods', run.prepare(extra, refresh), flush=True)
@@ -175,3 +175,13 @@ def run_devpack(
         launcher, run.config.loader_version, str(devpack.root / names.CACHE / 'minecraft'), str(run.folder / 'mc')
     )
     return call(command, cwd=run.folder)
+
+
+def build_devpack(start: str, builder: ProjectBuilder | None = None) -> int:
+    """Builds your own mods that the default flavour holds, and says where each jar is."""
+    devpack = Devpack.load(Devpack.find(start))
+    projects = [devpack.project(name) for name in devpack.named(None).projects]
+    builder = builder or ProjectBuilder()
+    for project in projects:
+        print('built', builder.build(project), flush=True)
+    return 0

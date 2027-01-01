@@ -8,13 +8,14 @@ from pathlib import Path
 from packwright import __version__
 from packwright.core.constants.curseforge import SAMPLE_MODS
 from packwright.core.errors import ConfigError, PackwrightError
+from packwright.features.devpack.devpack import Devpack
 from packwright.features.pack.check import run_checks
 from packwright.features.pack.fetch import fetch_all
 from packwright.features.pack.inventory import write_inventory
 from packwright.features.pack.lock_builder import LockBuilder
 from packwright.features.pack.packager import Packager
 from packwright.features.pack.pin_updater import PinUpdater
-from packwright.flavour_run import run_devpack
+from packwright.flavour_run import build_devpack, run_devpack
 from packwright.integrations.curseforge import CurseForgeDownloads, CurseForgeProjects
 from packwright.integrations.git import GitRemote
 from packwright.landmarks_cli import add_parser as add_landmarks_parser
@@ -115,8 +116,12 @@ def run(argv: list[str] | None = None) -> int:
         print(f'  {python} -m pip install --force-reinstall --no-deps "packwright @ git+{url}@{new}"')
         return 0
 
-    if args.command == 'play' and args.flavour:
+    # A folder with a devpack and no packwright.json is a mod's repository: build and play mean its devpack.
+    mod_repository = not (Path(args.root) / 'packwright.json').is_file() and Devpack.exists(args.root)
+    if args.command == 'play' and (args.flavour or mod_repository):
         return run_devpack(args.root, args.flavour, args.projects, args.refresh)
+    if args.command == 'build' and mod_repository:
+        return build_devpack(args.root)
     if args.command == 'play' and (args.projects or args.refresh):
         raise ConfigError('name a flavour to use --with or --refresh')
 

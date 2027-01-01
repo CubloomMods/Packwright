@@ -7,6 +7,7 @@ What users of Packwright get in each release.
 ### Added
 
 - `packwright play <flavour>` starts a small devpack from one file, in its own game folder.
+- In a mod repository, `packwright play` and `build` use the default flavour.
 - `--with` builds your own mods into a flavour, and `extends` can start from a modpack.
 - Forged gear sells by the materials each part took. This needs the Equivalent Access build that reads `materials.0`.
 - Value files for Equivalent Access 0.2, with prices by variant.

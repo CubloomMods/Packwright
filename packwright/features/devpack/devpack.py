@@ -17,6 +17,7 @@ class Devpack:
     minecraft: str  # Minecraft version
     loader_version: str  # NeoForge version
     projects: dict[str, Project]  # your own mods, by name
+    default: str | None = None  # the flavour used when none is named
 
     @staticmethod
     def find(start: str | Path) -> Path:
@@ -27,6 +28,11 @@ class Devpack:
         raise DevpackError(f'No {names.FILE} in {Path(start).resolve()} or its {names.FOLDER} folder')
 
     @staticmethod
+    def exists(start: str | Path) -> bool:
+        """Whether `start` or its `devpack` folder has a devpack.json."""
+        return any((folder / names.FILE).is_file() for folder in (Path(start), Path(start) / names.FOLDER))
+
+    @staticmethod
     def load(root: Path) -> Devpack:
         """Reads devpack.json. Raises on a broken file or a missing setting."""
         data = read_object(root / names.FILE)
@@ -35,7 +41,7 @@ class Devpack:
                 name: Project(name, (root / entry['path']).resolve(), entry['task'], entry['jar'])
                 for name, entry in data.get('projects', {}).items()
             }
-            return Devpack(root, data['minecraft'], data['loader'], projects)
+            return Devpack(root, data['minecraft'], data['loader'], projects, data.get('default'))
         except (KeyError, TypeError, AttributeError) as error:
             raise DevpackError(f'{names.FILE}: missing or wrong setting {error}') from error
 
@@ -73,6 +79,13 @@ class Devpack:
             (*base.overrides, own) if own.is_dir() else base.overrides,
             base.pack,
         )
+
+    def named(self, name: str | None) -> Flavour:
+        """The flavour of this name, or the default one. Raises when there is neither."""
+        chosen = name or self.default
+        if not chosen:
+            raise DevpackError(f'name a flavour or set "default" in {names.FILE}; there are: {", ".join(self.names())}')
+        return self.flavour(chosen)
 
     def project(self, name: str) -> Project:
         """One of your own mods by name."""

@@ -5,13 +5,13 @@ import zipfile
 from pathlib import Path
 from unittest import mock
 
-from packwright.core.errors import InstanceRunningError, MissingJarError
+from packwright.core.errors import DevpackError, InstanceRunningError, MissingJarError
 from packwright.features.devpack.devpack import Devpack
 from packwright.features.devpack.project import Project
 from packwright.features.pack.mod_file import ModFile
 from packwright.features.pack.mod_project import ModProject
 from packwright.features.testing.instance import GameInstance
-from packwright.flavour_run import FlavourRun, run_devpack
+from packwright.flavour_run import FlavourRun, build_devpack, run_devpack
 
 
 def jar(path: Path, mod: str) -> Path:
@@ -123,6 +123,27 @@ class FlavourRunTests(unittest.TestCase):
         run.downloader.download.side_effect = OSError('offline')
         with self.assertRaises(MissingJarError):
             self.prepare(run)
+
+    def test_run_devpack_without_a_name_uses_the_default(self) -> None:
+        self.write('devpack.json', {'minecraft': '1.21.1', 'loader': '21.1.1', 'default': 'plus'})
+        call = mock.Mock(return_value=0)
+        with mock.patch.object(FlavourRun, 'prepare', return_value=0):
+            run_devpack(str(self.root), call=call, find=lambda: ['pmc'])
+        self.assertEqual(call.call_args.kwargs['cwd'], self.root / 'run' / 'plus')
+
+    def test_run_devpack_without_a_name_or_default_is_refused(self) -> None:
+        with self.assertRaisesRegex(DevpackError, 'default'):
+            run_devpack(str(self.root), find=lambda: ['pmc'])
+
+    def test_build_devpack_builds_only_the_mods_of_the_default_flavour(self) -> None:
+        project = {'path': '.', 'task': 'jar', 'jar': 'x'}
+        self.write(
+            'devpack.json',
+            {'minecraft': '1.21.1', 'loader': '21.1.1', 'default': 'own', 'projects': {'a': project, 'b': project}},
+        )
+        self.write('flavours/own.json', {'with': ['b']})
+        self.assertEqual(build_devpack(str(self.root), self.builder), 0)
+        self.assertEqual([call.args[0].name for call in self.builder.build.call_args_list], ['b'])
 
     def test_run_devpack_starts_the_flavours_folder_with_the_shared_download(self) -> None:
         call = mock.Mock(return_value=3)

@@ -15,7 +15,7 @@ devpack/
 `devpack.json`:
 
 ```json
-{ "minecraft": "1.21.1", "loader": "21.1.268",
+{ "minecraft": "1.21.1", "loader": "21.1.268", "default": "plus",
   "projects": { "mymod": { "path": "..", "task": "jar", "jar": "build/libs/mymod-*.jar" } } }
 ```
 
@@ -36,11 +36,13 @@ A flavour:
 Run from the devpack folder or the folder above it.
 
 ```text
-packwright play plus
+packwright play
 packwright play plus --with mymod
 packwright play plus --refresh
 ```
 
+- Without a name, `play` uses the `default` flavour.
+- In a folder with no `packwright.json`, `build` makes the jars of the default flavour's own mods.
 - The newest versions are picked once, and again when the list changes or with `--refresh`.
 - List the libraries a mod needs too; Packwright does not find them.
 - Each flavour keeps its worlds in `run/<name>/`.
