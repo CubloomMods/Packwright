@@ -6,6 +6,7 @@ What users of Packwright get in each release.
 
 ### Added
 
+- Forged gear sells by the materials each part took. This needs the Equivalent Access build that reads `materials.0`.
 - Value files for Equivalent Access 0.2, with prices by variant.
 - Compass files for Equivalent Access 0.2, for places found by structure or command.
 - Skill school files for Equivalent Access 0.2, and Mineshoku magic schools built from them.

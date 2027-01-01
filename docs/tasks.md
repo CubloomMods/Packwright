@@ -12,3 +12,4 @@ Every task of Packwright, its status and its pull requests. An ID is never reuse
 | [0006](tasks/0006.md) | Call holdings stories | In progress | |
 | [0007](tasks/0007.md) | Build a pack from its content files | In progress | |
 | [0008](tasks/0008.md) | Short spell text for the skill panel | In progress | |
+| [0009](tasks/0009.md) | Price forged gear by what it took | In progress | |
