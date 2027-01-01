@@ -10,6 +10,9 @@ from packwright.integrations.mushoku_tensei.library_conditions import LibraryCon
 from packwright.integrations.mushoku_tensei.native_rules import FactIds
 from packwright.integrations.mushoku_tensei.rank import Rank
 
+# The item drawn beside a spell's mana.
+MANA_ICON = 'minecraft:lapis_lazuli'
+
 # A colour for each rank's tab, lowest first.
 RANK_COLORS = ('#5C9C4C', '#4C90A0', '#3878B0', '#6858B0', '#A048A0', '#C04838', '#C89030')
 
@@ -35,7 +38,7 @@ class SpellSchoolBuilder:
         label = self.labels[school]
         requires = [self.conditions.can_cast()]
         if rank.proficiency:
-            requires.append(self.conditions.proficiency(school, rank.proficiency))
+            requires.append(self.own_proficiency(school, rank.proficiency))
         if rank.previous_knowledge:
             requires.append(
                 conditions.at_least(
@@ -52,21 +55,33 @@ class SpellSchoolBuilder:
             'verify': [conditions.at_least(fact, rank.knowledge, label=f'{label} Knowledge')],
         }
 
+    def own_proficiency(self, school: str, minimum: float) -> dict:
+        """Practice in the page's own school, which its name need not repeat."""
+        return self.conditions.proficiency(school, minimum) | {'label': 'Proficiency'}
+
     def skill(self, spell: dict, rank: Rank) -> dict[str, object]:
         """One spell, taught when bought and owned while the player knows it."""
         requires = [self.conditions.can_cast()]
-        for school in (spell['school'], spell.get('secondary') or None):
-            if school and rank.proficiency:
-                requires.append(self.conditions.proficiency(school, rank.proficiency))
-        # The rank's seal covers its own school's Knowledge, but not a second school's.
         second = spell.get('secondary') or None
+        if rank.proficiency:
+            requires.append(self.own_proficiency(spell['school'], rank.proficiency))
+            if second:
+                requires.append(self.conditions.proficiency(second, rank.proficiency))
+        # The rank's seal covers its own school's Knowledge, but not a second school's.
         if second:
             requires.append(self.conditions.knowledge(second, rank.knowledge))
-        return {
+        key = 'spell.' + spell['id'].replace(':', '.')
+        texts = {
+            field: f'{key}.{suffix}'
+            for field, suffix in (('description', 'desc'), ('chant', 'chant'))
+            if f'{key}.{suffix}' in self.names
+        }
+        return texts | {
             'id': spell['id'].split(':')[1],
             'name': self.spell_name(spell),
             'icon': items.spell_tome(spell['id']),
-            'note': f'Mana {spell["mana"]:g}',
+            'note': f'{spell["mana"]:g} mana',
+            'noteIcon': MANA_ICON,
             'price': rank.spell_price,
             'requires': requires,
             'commands': [PLAYER + commands.give_spell(spell['id'])],

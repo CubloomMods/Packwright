@@ -40,6 +40,48 @@ class MagicSchoolsTests(unittest.TestCase):
         ]
         self.assertEqual(asking, [0])
 
+    def test_a_spell_carries_the_keys_of_the_text_the_mod_has(self) -> None:
+        names = {'spell.mushoku_tensei.water_ball.desc': 'Fires water.'}
+        water = school_files(CONTENT, TOMES, SPELLS, names)['water.json']
+        assert isinstance(water, dict)
+        skill = water['ranks'][0]['skills'][0]
+        self.assertEqual(skill['description'], 'spell.mushoku_tensei.water_ball.desc')
+        self.assertNotIn('chant', skill)
+
+    def test_a_gate_line_of_the_content_goes_on_its_seal(self) -> None:
+        school = CONTENT['schools'][0] | {'gates': {'elementary': 'First drops.'}}
+        water = school_files(CONTENT | {'schools': [school]}, TOMES, SPELLS, {})['water.json']
+        assert isinstance(water, dict)
+        self.assertEqual(water['ranks'][0]['seal']['description'], 'First drops.')
+
+    def test_a_spell_carries_its_effect_lines_and_its_mana_badge(self) -> None:
+        effects = {'water_ball': [['minecraft:water_bucket', 'A ball of water.']]}
+        water = school_files(CONTENT, TOMES, SPELLS, {}, effects)['water.json']
+        assert isinstance(water, dict)
+        skill = water['ranks'][0]['skills'][0]
+        self.assertEqual(skill['effects'], [{'icon': 'minecraft:water_bucket', 'text': 'A ball of water.'}])
+        self.assertEqual((skill['note'], skill['noteIcon']), ('5 mana', 'minecraft:lapis_lazuli'))
+
+    def test_effects_of_a_spell_that_is_not_taught_are_refused(self) -> None:
+        with self.assertRaises(ContentError):
+            school_files(CONTENT, TOMES, SPELLS, {}, {'fire_ball': [['minecraft:stick', 'x']]})
+
+    def test_a_taught_spell_with_no_effect_lines_is_written_without_them(self) -> None:
+        water = school_files(CONTENT, TOMES, SPELLS, {}, {'water_ball': []})['water.json']
+        assert isinstance(water, dict)
+        self.assertNotIn('effects', water['ranks'][0]['skills'][0])
+
+    def test_only_the_schools_own_proficiency_goes_unnamed(self) -> None:
+        spells = [SPELLS[0] | {'rank': 'intermediate', 'secondary': 'fire'}]
+        content = CONTENT | {'schools': [*CONTENT['schools'], {'id': 'fire', 'name': 'Fire', 'color': '#000000'}]}
+        water = school_files(content, TOMES, spells, {})['water.json']
+        assert isinstance(water, dict)
+        rank = next(rank for rank in water['ranks'] if rank['id'] == 'intermediate')
+        self.assertIn('Proficiency', [line['label'] for line in rank['seal']['requires']])
+        labels = [line['label'] for line in rank['skills'][0]['requires']]
+        self.assertIn('Proficiency', labels)
+        self.assertIn('Fire proficiency', labels)
+
     def test_a_rank_with_no_tome_price_is_refused(self) -> None:
         with self.assertRaises(ContentError):
             school_files(CONTENT, {}, SPELLS, {})

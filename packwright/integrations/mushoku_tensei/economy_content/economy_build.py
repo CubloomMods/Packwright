@@ -30,7 +30,10 @@ def build_economy(config: PackConfig) -> str:
     content = item_values(values, read_json(folder / 'gear.json'), spells)
     owned_folders.clear(overrides)
     config_files.write(mod_config / 'economy' / 'values', {values['file']: content})
-    config_files.write(mod_config / 'skills', school_files(schools, values['tomes']['byRank'], spells, names))
+    effect_file = folder / 'spell_effects.json'
+    effects = read_json(effect_file) if effect_file.is_file() else {}
+    school_content = school_files(schools, values['tomes']['byRank'], spells, names, effects)
+    config_files.write(mod_config / 'skills', school_content)
     models = skill_icons.model_files(pictures(schools, spells))
     skill_icons.write(models, overrides / 'kubejs' / 'assets')
 
