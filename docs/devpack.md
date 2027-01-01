@@ -47,3 +47,11 @@ packwright play plus --refresh
 - List the libraries a mod needs too; Packwright does not find them.
 - Each flavour keeps its worlds in `run/<name>/`.
 - A flavour that extends a modpack takes that pack's Minecraft and NeoForge versions.
+
+## Tab completion
+
+Add this line to your PowerShell profile (`notepad $PROFILE`):
+
+```
+. C:\path\to\Packwright\completion.ps1
+```

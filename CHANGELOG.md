@@ -6,6 +6,7 @@ What users of Packwright get in each release.
 
 ### Added
 
+- `completion.ps1` completes `packwright` commands and flavour names with Tab in PowerShell.
 - `packwright play <flavour>` starts a small devpack from one file, in its own game folder.
 - In a mod repository, `packwright play` and `build` use the default flavour.
 - `--with` builds your own mods into a flavour, and `extends` can start from a modpack.
