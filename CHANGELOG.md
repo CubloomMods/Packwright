@@ -6,6 +6,12 @@ What users of Packwright get in each release.
 
 ### Added
 
+- Value files for Equivalent Access 0.2, with prices by variant.
+- Compass files for Equivalent Access 0.2, for places found by structure or command.
+- Skill school files for Equivalent Access 0.2, and Mineshoku magic schools built from them.
+- Bestiary files for Equivalent Access 0.2 that give chosen creatures a Summoning Sigil and milestones.
+- Estate files for Equivalent Access 0.2, with a pack's own holdings.
+- Reward files for Equivalent Access 0.2.
 - The pack engine: quests, economy, shops and mod integrations.
 - `packwright landmarks` starts, builds, checks, renames and ships a pack's places.
 - Support for Mineshoku 0.2.0. Packs on Mineshoku 0.1.0 must stay on an older commit.
