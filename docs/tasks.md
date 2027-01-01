@@ -10,3 +10,4 @@ Every task of Packwright, its status and its pull requests. An ID is never reuse
 | [0004](tasks/0004.md) | Landmark tools | In progress | |
 | [0005](tasks/0005.md) | Write the files of Equivalent Access 0.2 | In review | [#8](https://github.com/CubloomMods/Packwright/pull/8) |
 | [0006](tasks/0006.md) | Call holdings stories | In progress | |
+| [0007](tasks/0007.md) | Build a pack from its content files | In progress | |
