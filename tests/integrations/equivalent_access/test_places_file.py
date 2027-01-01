@@ -26,6 +26,15 @@ class PlacesFileTests(unittest.TestCase):
         self.assertEqual((entry['command'], entry['result']), ('find x', 'a:found'))
         self.assertNotIn('structures', entry)
 
+    def test_the_limits_themselves_are_accepted(self) -> None:
+        """Six faces and items, both ends of the danger marks and a free compass are allowed."""
+        six = tuple('a:%d' % i for i in range(6))
+        places = (
+            replace(BY_STRUCTURE, residents=six, loot=six, danger=5, price=0),
+            replace(BY_STRUCTURE, id='a:safe', danger=0),
+        )
+        self.assertEqual(len(places_file(places)['places']), 2)  # type: ignore[arg-type]
+
     def test_mistakes_are_refused(self) -> None:
         """Repeats, no way to find it, and more than the page shows all raise."""
         seven = tuple('a:%d' % i for i in range(7))
@@ -37,6 +46,7 @@ class PlacesFileTests(unittest.TestCase):
             (replace(BY_STRUCTURE, residents=seven),),
             (replace(BY_STRUCTURE, loot=seven),),
             (replace(BY_STRUCTURE, danger=6),),
+            (replace(BY_STRUCTURE, danger=-1),),
             (replace(BY_STRUCTURE, price=-1),),
         ):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
