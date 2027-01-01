@@ -2,7 +2,7 @@
 
 from collections.abc import Sequence
 
-# What the mod draws; it leaves out what is over.
+# What the mod draws; more would be left out, so it is refused.
 RANKS = 7
 SKILLS = 13
 

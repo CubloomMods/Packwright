@@ -19,6 +19,11 @@ class SchoolFileTests(unittest.TestCase):
         self.assertEqual((written['name'], written['order'], written['facts']), ('Water', 1, {'f': 'path'}))
         self.assertEqual(written['ranks'], [rank('one', 'x')])
 
+    def test_the_limits_themselves_are_accepted(self) -> None:
+        """Seven ranks and thirteen skills fit."""
+        full = [rank('r0', *('s%d' % i for i in range(13)))] + [rank('r%d' % i) for i in range(1, 7)]
+        self.assertEqual(len(school_file('Water', 'a:bucket', '#000000', 1, {}, full)['ranks']), 7)  # type: ignore[arg-type]
+
     def test_what_the_mod_would_leave_out_is_refused(self) -> None:
         """Too many ranks or skills and repeated ids raise."""
         for ranks in (

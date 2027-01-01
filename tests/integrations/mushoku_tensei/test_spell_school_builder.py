@@ -48,6 +48,12 @@ class SpellSchoolBuilderTests(unittest.TestCase):
         self.assertEqual(skill['verify'][0]['of'], ['a:splash'])
         self.assertEqual((skill['price'], skill['note']), (100, 'Mana 10'))
 
+    def test_a_spell_of_an_unknown_rank_is_refused(self) -> None:
+        """It would otherwise be left out without a word."""
+        spells = [{'id': 'a:wave', 'school': 'water', 'rank': 'mythic', 'mana': 1}]
+        with self.assertRaisesRegex(ValueError, 'mythic'):
+            SpellSchoolBuilder(spells, {}, RANKS, {'water': 'Water'}).school('water', 'a:bucket', '#000000', 1)
+
 
 if __name__ == '__main__':
     unittest.main()

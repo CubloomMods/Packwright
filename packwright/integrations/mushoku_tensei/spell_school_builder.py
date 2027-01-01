@@ -74,8 +74,11 @@ class SpellSchoolBuilder:
         }
 
     def school(self, school: str, icon: str, color: str, order: int) -> dict[str, object]:
-        """The whole file of one school."""
+        """The whole file of one school. Raises ValueError on a spell of a rank that has no place."""
         own = [spell for spell in self.spells if spell['school'] == school]
+        unknown = sorted({spell['rank'] for spell in own} - {rank.name for rank in self.ranks})
+        if unknown:
+            raise ValueError(f'{school} has spells of ranks with no price: {unknown}')
         ranks: list[dict[str, object]] = []
         for index, rank in enumerate(self.ranks):
             spells = sorted((s for s in own if s['rank'] == rank.name), key=self.spell_name)
