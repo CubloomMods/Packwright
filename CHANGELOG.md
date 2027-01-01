@@ -6,6 +6,7 @@ What users of Packwright get in each release.
 
 ### Added
 
+- Value files for Equivalent Access 0.2, with prices by variant.
 - The pack engine: quests, economy, shops and mod integrations.
 - `packwright landmarks` starts, builds, checks, renames and ships a pack's places.
 - Support for Mineshoku 0.2.0. Packs on Mineshoku 0.1.0 must stay on an older commit.
