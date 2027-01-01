@@ -19,6 +19,7 @@ from packwright.integrations.git import GitRemote
 from packwright.landmarks_cli import add_parser as add_landmarks_parser
 from packwright.landmarks_cli import run_landmarks
 from packwright.pack_build import run_build
+from packwright.play import run_play
 from packwright.shared.pack_config import PackConfig
 
 SAMPLE_CONFIG = {
@@ -84,6 +85,7 @@ def run(argv: list[str] | None = None) -> int:
         '--force', action='store_true', help='move even if the branch does not contain the recorded commit'
     )
     sub.add_parser('build', help='write the generated files of the pack from its content/ folder')
+    sub.add_parser('play', help='build, copy into the test client and open the game')
     add_landmarks_parser(sub)
     args = parser.parse_args(argv)
 
@@ -112,6 +114,8 @@ def run(argv: list[str] | None = None) -> int:
     config = PackConfig.load(args.root)
     if args.command == 'build':
         return run_build(config)
+    if args.command == 'play':
+        return run_play(config)
     if args.command == 'landmarks':
         return run_landmarks(config, args)
     if args.command == 'resolve':
