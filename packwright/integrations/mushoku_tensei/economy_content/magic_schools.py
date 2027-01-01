@@ -6,7 +6,7 @@ from collections.abc import Mapping, Sequence
 from packwright.core.content_error import ContentError
 from packwright.integrations.mushoku_tensei import ladder
 from packwright.integrations.mushoku_tensei.economy_content import skill_icons
-from packwright.integrations.mushoku_tensei.native_rules import NATIVE_RANKS
+from packwright.integrations.mushoku_tensei.native_rules import NATIVE_RANKS, FactIds
 from packwright.integrations.mushoku_tensei.rank_price import RankPrice
 from packwright.integrations.mushoku_tensei.spell_school_builder import SpellSchoolBuilder
 
@@ -54,6 +54,7 @@ def school_files(
             built['icon'] = skill_icons.stack(numbers[art])
             _spell_icons(built, numbers)
             _effects(built, effects or {}, unused)
+            _school_lines(built, content['schools'], numbers)
             _origin_gate(built, content['originLabel'])
             _gate_lines(built, school.get('gates', {}))
             files[school['id'] + '.json'] = built
@@ -99,6 +100,25 @@ def _effects(content: dict[str, object], effects: Mapping[str, Sequence], unused
             lines = effects.get(skill['id'])
             if lines:
                 skill['effects'] = [{'icon': icon, 'text': words} for icon, words in lines]
+
+
+def _school_lines(content: dict[str, object], schools: Sequence[Mapping], numbers: Mapping[str, int]) -> None:
+    """Shows a line about a school's practice or study by that school's picture, so that its name can be left out."""
+    words = {}
+    for school in schools:
+        picture = skill_icons.stack(numbers[skill_icons.art(skill_icons.SCHOOL_ART, school['id'])])
+        words[FactIds.proficiency(school['id'])] = (picture, 'Proficiency')
+        words[FactIds.knowledge(school['id'])] = (picture, 'Knowledge')
+    ranks = content['ranks']
+    assert isinstance(ranks, list)
+    for rank in ranks:
+        for entry in [*rank['skills'], rank['seal']]:
+            entry['requires'] = [
+                line | {'icon': words[fact][0], 'label': words[fact][1]}
+                if (fact := line.get('fact')) in words
+                else line
+                for line in entry.get('requires', [])
+            ]
 
 
 def _spell_icons(content: dict[str, object], numbers: Mapping[str, int]) -> None:

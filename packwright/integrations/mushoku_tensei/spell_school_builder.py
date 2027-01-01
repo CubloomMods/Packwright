@@ -38,7 +38,7 @@ class SpellSchoolBuilder:
         label = self.labels[school]
         requires = [self.conditions.can_cast()]
         if rank.proficiency:
-            requires.append(self.own_proficiency(school, rank.proficiency))
+            requires.append(self.conditions.proficiency(school, rank.proficiency))
         if rank.previous_knowledge:
             requires.append(
                 conditions.at_least(
@@ -55,16 +55,12 @@ class SpellSchoolBuilder:
             'verify': [conditions.at_least(fact, rank.knowledge, label=f'{label} Knowledge')],
         }
 
-    def own_proficiency(self, school: str, minimum: float) -> dict:
-        """Practice in the page's own school, which its name need not repeat."""
-        return self.conditions.proficiency(school, minimum) | {'label': 'Proficiency'}
-
     def skill(self, spell: dict, rank: Rank) -> dict[str, object]:
         """One spell, taught when bought and owned while the player knows it."""
         requires = [self.conditions.can_cast()]
         second = spell.get('secondary') or None
         if rank.proficiency:
-            requires.append(self.own_proficiency(spell['school'], rank.proficiency))
+            requires.append(self.conditions.proficiency(spell['school'], rank.proficiency))
             if second:
                 requires.append(self.conditions.proficiency(second, rank.proficiency))
         # The rank's seal covers its own school's Knowledge, but not a second school's.

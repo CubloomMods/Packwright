@@ -71,16 +71,21 @@ class MagicSchoolsTests(unittest.TestCase):
         assert isinstance(water, dict)
         self.assertNotIn('effects', water['ranks'][0]['skills'][0])
 
-    def test_only_the_schools_own_proficiency_goes_unnamed(self) -> None:
+    def test_school_lines_carry_their_schools_picture_instead_of_its_name(self) -> None:
         spells = [SPELLS[0] | {'rank': 'intermediate', 'secondary': 'fire'}]
         content = CONTENT | {'schools': [*CONTENT['schools'], {'id': 'fire', 'name': 'Fire', 'color': '#000000'}]}
-        water = school_files(content, TOMES, spells, {})['water.json']
+        files = school_files(content, TOMES, spells, {})
+        water, fire = files['water.json'], files['fire.json']
         assert isinstance(water, dict)
+        assert isinstance(fire, dict)
         rank = next(rank for rank in water['ranks'] if rank['id'] == 'intermediate')
-        self.assertIn('Proficiency', [line['label'] for line in rank['seal']['requires']])
-        labels = [line['label'] for line in rank['skills'][0]['requires']]
-        self.assertIn('Proficiency', labels)
-        self.assertIn('Fire proficiency', labels)
+        lines = {line['fact']: line for line in rank['skills'][0]['requires']}
+        self.assertEqual(lines['water_proficiency']['label'], 'Proficiency')
+        self.assertEqual(lines['water_proficiency']['icon'], water['icon'])
+        self.assertEqual(lines['fire_proficiency']['label'], 'Proficiency')
+        self.assertEqual(lines['fire_proficiency']['icon'], fire['icon'])
+        self.assertEqual(lines['fire_knowledge']['label'], 'Knowledge')
+        self.assertIn('Knowledge', [line['label'] for line in rank['seal']['requires']])
 
     def test_a_rank_with_no_tome_price_is_refused(self) -> None:
         with self.assertRaises(ContentError):
