@@ -74,7 +74,12 @@ class SpellSchoolBuilder:
         }
 
     def school(self, school: str, icon: str, color: str, order: int) -> dict[str, object]:
-        """The whole file of one school. Raises ValueError on a spell of a rank that has no place."""
+        """The whole file of one school.
+
+        Raises ValueError on more ranks than the mod draws, or a spell of a rank that has no place.
+        """
+        if len(self.ranks) > len(RANK_COLORS):
+            raise ValueError(f'{school} has {len(self.ranks)} ranks; the mod draws {len(RANK_COLORS)}')
         own = [spell for spell in self.spells if spell['school'] == school]
         unknown = sorted({spell['rank'] for spell in own} - {rank.name for rank in self.ranks})
         if unknown:

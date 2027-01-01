@@ -21,13 +21,17 @@ class HoldingsFileTests(unittest.TestCase):
         self.assertEqual(entries[1]['tiers'], [{'at': 10, 'percent': 25, 'capMinutes': 240}])
 
     def test_mistakes_are_refused(self) -> None:
-        """A reused id and a holding that costs, earns or holds nothing raise."""
+        """A reused id, an empty holding, no growth and a refused tier all raise."""
         for holdings, removed in (
             ([FARM, FARM], []),
             ([FARM], ['farm']),
             ([replace(FARM, base_cost=0)], []),
             ([replace(FARM, income_per_minute=0)], []),
             ([replace(FARM, max_owned=0)], []),
+            ([replace(FARM, cost_growth=0)], []),
+            ([replace(FARM, tiers=((0, 25, 240),))], []),
+            ([replace(FARM, tiers=((10, -1, 240),))], []),
+            ([replace(FARM, tiers=((10, 25, 0),))], []),
         ):
             with self.subTest(holdings=holdings, removed=removed), self.assertRaises(ValueError):
                 holdings_file(holdings, removed)

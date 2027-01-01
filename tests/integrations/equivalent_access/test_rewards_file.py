@@ -25,15 +25,18 @@ class RewardsFileTests(unittest.TestCase):
         )
 
     def test_mistakes_are_refused(self) -> None:
-        """A repeat, no condition, an unknown stat and an unnamed fact all raise."""
+        """Repeats, bad thresholds, unknown stats and unreadable conditions all raise."""
         for rewards in (
             [RICH, RICH],
             [replace(RICH, coins=0)],
             [replace(RICH, stat='fame')],
+            [replace(RICH, coins=-100)],
+            [replace(RICH, coins=1.5)],
+            [replace(RICH, requires=[{'fact': 'spells', 'known': 'ghost'}])],
             [replace(RICH, requires=[{'fact': 'ghost', 'min': 1}])],
         ):
             with self.subTest(rewards=rewards), self.assertRaises(ValueError):
-                rewards_file(rewards, {})
+                rewards_file(rewards, {'spells': 'path'})
 
 
 if __name__ == '__main__':

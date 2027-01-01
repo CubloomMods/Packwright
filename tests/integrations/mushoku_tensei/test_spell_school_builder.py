@@ -48,6 +48,12 @@ class SpellSchoolBuilderTests(unittest.TestCase):
         self.assertEqual(skill['verify'][0]['of'], ['a:splash'])
         self.assertEqual((skill['price'], skill['note']), (100, 'Mana 10'))
 
+    def test_more_ranks_than_the_mod_draws_are_refused(self) -> None:
+        """An eighth rank is named in the error instead of running out of colours."""
+        ranks = tuple(Rank(f'rank{number}', 0, 10, 0, 5, 100) for number in range(8))
+        with self.assertRaisesRegex(ValueError, '8 ranks'):
+            SpellSchoolBuilder([], {}, ranks, {'water': 'Water'}).school('water', 'a:b', '#000000', 1)
+
     def test_a_spell_of_an_unknown_rank_is_refused(self) -> None:
         """It would otherwise be left out without a word."""
         spells = [{'id': 'a:wave', 'school': 'water', 'rank': 'mythic', 'mana': 1}]

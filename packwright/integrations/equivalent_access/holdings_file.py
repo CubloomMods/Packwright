@@ -8,7 +8,8 @@ from packwright.integrations.equivalent_access.holding import Holding
 def holdings_file(holdings: Sequence[Holding], removed: Sequence[str] = ()) -> dict[str, object]:
     """The content of `estate/holdings.json`.
 
-    Raises ValueError on an id used twice, or a holding with nothing to cost or earn.
+    Raises ValueError on an id used twice, a holding with nothing to cost or earn, a growth of 0 or less, or a tier
+    the mod would refuse.
     """
     ids = [holding.id for holding in holdings] + list(removed)
     if len(set(ids)) != len(ids):
@@ -17,6 +18,10 @@ def holdings_file(holdings: Sequence[Holding], removed: Sequence[str] = ()) -> d
     for holding in holdings:
         if holding.base_cost < 1 or holding.income_per_minute < 1 or holding.max_owned < 1:
             raise ValueError(f'{holding.id} needs a cost, a yield and room for one')
+        if holding.cost_growth <= 0:
+            raise ValueError(f'{holding.id} needs a growth above 0')
+        if any(at < 1 or percent < 0 or cap < 1 for at, percent, cap in holding.tiers):
+            raise ValueError(f'{holding.id} needs tiers from 1 owned, with no loss and some storage')
         entries.append(
             {
                 'id': holding.id,
