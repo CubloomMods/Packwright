@@ -7,13 +7,14 @@ from pathlib import Path
 
 from packwright import __version__
 from packwright.core.constants.curseforge import SAMPLE_MODS
-from packwright.core.errors import PackwrightError
+from packwright.core.errors import ConfigError, PackwrightError
 from packwright.features.pack.check import run_checks
 from packwright.features.pack.fetch import fetch_all
 from packwright.features.pack.inventory import write_inventory
 from packwright.features.pack.lock_builder import LockBuilder
 from packwright.features.pack.packager import Packager
 from packwright.features.pack.pin_updater import PinUpdater
+from packwright.flavour_run import run_devpack
 from packwright.integrations.curseforge import CurseForgeDownloads, CurseForgeProjects
 from packwright.integrations.git import GitRemote
 from packwright.landmarks_cli import add_parser as add_landmarks_parser
@@ -85,7 +86,10 @@ def run(argv: list[str] | None = None) -> int:
         '--force', action='store_true', help='move even if the branch does not contain the recorded commit'
     )
     sub.add_parser('build', help='write the generated files of the pack from its content/ folder')
-    sub.add_parser('play', help='build, copy into the test client and open the game')
+    play = sub.add_parser('play', help='build, copy into the test client and open the game')
+    play.add_argument('flavour', nargs='?', help='a flavour of a devpack, instead of the pack itself')
+    play.add_argument('--with', dest='projects', nargs='+', default=[], help='more of your own mods to build and add')
+    play.add_argument('--refresh', action='store_true', help='pick the newest versions of a flavour again')
     add_landmarks_parser(sub)
     args = parser.parse_args(argv)
 
@@ -110,6 +114,11 @@ def run(argv: list[str] | None = None) -> int:
         python = f'& "{sys.executable}"' if os.name == 'nt' else shlex.quote(sys.executable)
         print(f'  {python} -m pip install --force-reinstall --no-deps "packwright @ git+{url}@{new}"')
         return 0
+
+    if args.command == 'play' and args.flavour:
+        return run_devpack(args.root, args.flavour, args.projects, args.refresh)
+    if args.command == 'play' and (args.projects or args.refresh):
+        raise ConfigError('name a flavour to use --with or --refresh')
 
     config = PackConfig.load(args.root)
     if args.command == 'build':

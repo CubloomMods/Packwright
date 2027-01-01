@@ -13,16 +13,16 @@ PLAYER = 'DevTester'
 MEMORY = '-Xmx6G'
 
 
-def launch_command(launcher: list[str], loader_version: str) -> list[str]:
+def launch_command(launcher: list[str], loader_version: str, main_dir: str = 'main', mc_dir: str = 'mc') -> list[str]:
     """Starts the game with portablemc, from the test client's folder."""
     return [
         *launcher,
         '--main-dir',
-        'main',
+        main_dir,
         'start',
         f'neoforge::{loader_version}',
         '--mc-dir',
-        'mc',
+        mc_dir,
         '--username',
         PLAYER,
         f'--jvm-arg={MEMORY}',
