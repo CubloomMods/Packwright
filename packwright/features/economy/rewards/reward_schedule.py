@@ -66,11 +66,11 @@ class RewardSchedule:
         return sorted(merged.items())
 
     def grants(self) -> list:
-        """(minute, generator index) for every Deed, in time order."""
+        """(minute, generator index) for every Keepsake, in time order."""
         return [(e.hour * 60, self.generator_ids.index(e.generator)) for e in self.events() if e.generator]
 
     def totals(self) -> dict:
-        """EMC paid per chapter and kind (deeds count as how many generators they give)."""
+        """EMC paid per chapter and kind (keepsakes count as how many generators they give)."""
         out: dict = {}
         for event in self.events():
             kinds = out.setdefault(event.chapter, {})

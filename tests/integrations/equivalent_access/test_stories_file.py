@@ -1,28 +1,28 @@
-"""Tests for the Equivalent Access Estate file."""
+"""Tests for the Equivalent Access Chronicle file."""
 
 import unittest
 from dataclasses import replace
 
-from packwright.integrations.equivalent_access.holding import Holding
-from packwright.integrations.equivalent_access.holdings_file import holdings_file
+from packwright.integrations.equivalent_access.stories_file import stories_file
+from packwright.integrations.equivalent_access.story import Story
 
-FARM = Holding('farm', 'Farm', 'a:wheat', 100, 4, 'a:farm', tiers=((10, 25, 240),))
+FARM = Story('farm', 'Farm', 'a:wheat', 100, 4, 'a:farm', tiers=((10, 25, 240),))
 
 
-class HoldingsFileTests(unittest.TestCase):
-    """Class HoldingsFile behaves correctly"""
+class StoriesFileTests(unittest.TestCase):
+    """Class StoriesFile behaves correctly"""
 
-    def test_removed_holdings_come_before_the_new_ones(self) -> None:
-        """Each removal is one entry, and a holding carries its tiers."""
-        entries = holdings_file([FARM], ['old'])['holdings']
+    def test_removed_stories_come_before_the_new_ones(self) -> None:
+        """Each removal is one entry, and a story carries its tiers."""
+        entries = stories_file([FARM], ['old'])['stories']
         assert isinstance(entries, list)
         self.assertEqual(entries[0], {'id': 'old', 'remove': True})
         self.assertEqual((entries[1]['baseCost'], entries[1]['incomePerMinute']), (100, 4))
         self.assertEqual(entries[1]['tiers'], [{'at': 10, 'percent': 25, 'capMinutes': 240}])
 
     def test_mistakes_are_refused(self) -> None:
-        """A reused id, an empty holding, no growth and a refused tier all raise."""
-        for holdings, removed in (
+        """A reused id, an empty story, no growth and a refused tier all raise."""
+        for stories, removed in (
             ([FARM, FARM], []),
             ([FARM], ['farm']),
             ([replace(FARM, base_cost=0)], []),
@@ -33,8 +33,8 @@ class HoldingsFileTests(unittest.TestCase):
             ([replace(FARM, tiers=((10, -1, 240),))], []),
             ([replace(FARM, tiers=((10, 25, 0),))], []),
         ):
-            with self.subTest(holdings=holdings, removed=removed), self.assertRaises(ValueError):
-                holdings_file(holdings, removed)
+            with self.subTest(stories=stories, removed=removed), self.assertRaises(ValueError):
+                stories_file(stories, removed)
 
 
 if __name__ == '__main__':

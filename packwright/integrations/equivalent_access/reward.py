@@ -14,7 +14,7 @@ class Reward:
     message: str
     # The number `stat` must reach; 0 when only `requires` decides.
     coins: int = 0
-    # What `coins` counts: coins, income, holdings or earned.
+    # What `coins` counts: coins, income, stories or earned.
     stat: str = 'coins'
     # Conditions on the player's saved data.
     requires: Sequence[Mapping[str, object]] = ()

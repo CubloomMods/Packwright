@@ -6,7 +6,7 @@ from packwright.integrations.equivalent_access.school_file import school_file
 
 
 def rank(name: str, *skills: str) -> dict[str, object]:
-    """A rank holding skills of these ids."""
+    """A rank story skills of these ids."""
     return {'id': name, 'skills': [{'id': skill} for skill in skills]}
 
 

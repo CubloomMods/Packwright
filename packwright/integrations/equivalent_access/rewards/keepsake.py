@@ -6,11 +6,11 @@ from packwright.shared.emc_values import EmcValues
 
 
 @dataclass
-class Deed(Reward):
+class Keepsake(Reward):
     """Rewards one free generator."""
 
     generator: str  # id from config/equivalent_access/generators.json
 
     def income(self, emc: EmcValues) -> RewardIncome:
         """No EMC at once: one generator, free."""
-        return RewardIncome('deed', 0, self.generator)
+        return RewardIncome('keepsake', 0, self.generator)

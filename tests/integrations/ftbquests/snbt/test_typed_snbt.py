@@ -1,6 +1,6 @@
 import unittest
 
-from packwright.integrations.equivalent_access.rewards import Compass, Deed, Scroll, Sigil, Voucher
+from packwright.integrations.equivalent_access.rewards import Compass, Keepsake, Scroll, Sigil, Voucher
 from packwright.integrations.ftbquests import snbt
 from tests.features.quests.fake_chapter import M
 
@@ -24,7 +24,7 @@ class TypedSnbtTests(unittest.TestCase):
         rewards = [
             (Voucher(500), '"equivalent_access:emc": 500L'),
             (Scroll('s'), '"equivalent_access:set": "s"'),
-            (Deed('g'), '"equivalent_access:generator": "g"'),
+            (Keepsake('g'), '"equivalent_access:story": "g"'),
             (Compass('a:b'), '"equivalent_access:locate": "a:b"'),
             (Sigil('a:b'), '"equivalent_access:summon": "a:b"'),
         ]

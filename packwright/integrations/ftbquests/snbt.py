@@ -4,7 +4,7 @@ from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 from packwright.core.constants.quests import FEATURED_QUEST_SIZE
-from packwright.integrations.equivalent_access.rewards import Compass, Deed, Scroll, Sigil, Voucher
+from packwright.integrations.equivalent_access.rewards import Compass, Keepsake, Scroll, Sigil, Voucher
 from packwright.integrations.mushoku_tensei.teach import Teach
 
 if TYPE_CHECKING:
@@ -166,9 +166,9 @@ def _(reward: Scroll, rid: str) -> str:
 
 
 @reward_snbt.register
-def _(reward: Deed, rid: str) -> str:
-    """A generator deed reward."""
-    return _mod_item_reward(rid, items.generator_deed(reward.generator))
+def _(reward: Keepsake, rid: str) -> str:
+    """A generator keepsake reward."""
+    return _mod_item_reward(rid, items.generator_keepsake(reward.generator))
 
 
 @reward_snbt.register

@@ -16,7 +16,7 @@ class EfficientPlayer:
         active: ActiveIncome | None = None,
         grants: Sequence = (),
     ) -> None:
-        """`grants` are generators given for free (Deeds): (minute, index into `generators`)."""
+        """`grants` are generators given for free (Keepsakes): (minute, index into `generators`)."""
         self.generators, self.base_income, self.starting_emc = generators, base_income, starting_emc
         self.active = active or ActiveIncome.none()
         self.grants = sorted(grants)

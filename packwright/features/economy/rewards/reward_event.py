@@ -13,5 +13,5 @@ class RewardEvent:
     emc: int  # EMC it pays, 0 for a free generator
     chapter: str  # chapter of the quest
     quest: str  # quest that gives it
-    kind: str  # voucher, item or deed
-    generator: str = ''  # for a deed: which generator it gives (emc is 0)
+    kind: str  # voucher, item or keepsake
+    generator: str = ''  # for a keepsake: which generator it gives (emc is 0)

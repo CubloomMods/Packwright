@@ -4,7 +4,7 @@ from collections.abc import Sequence
 
 from packwright.integrations.equivalent_access.reward import Reward
 
-STATS = ('coins', 'income', 'holdings', 'earned')
+STATS = ('coins', 'income', 'stories', 'earned')
 # The keys that say what a condition reads; the mod reads only one of them.
 READS = ('stat', 'fact', 'known', 'lacks')
 
