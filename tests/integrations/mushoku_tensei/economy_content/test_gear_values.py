@@ -28,6 +28,20 @@ class GearValuesTests(unittest.TestCase):
         with self.assertRaises(ContentError):
             gear_values({'parts': {'dagger': [1, 1]}})
 
+    def test_each_part_is_priced_by_material_and_quality(self) -> None:
+        entry = gear_values(GEAR)['mushoku_tensei:forged_war_hammer']
+        assert isinstance(entry, dict)
+        self.assertEqual(
+            entry['rules'],
+            [
+                {'each': 'm:gear', 'field': 'materials', 'prices': {'copper': 75}},
+                {'by': 'm:gear', 'field': 'quality', 'times': {'1': 1}},
+            ],
+        )
+
+    def test_parts_twice_their_number_sell_in_full(self) -> None:
+        self.assertEqual(prices({'copper': 75}, [2, 2]), {'copper': 75})
+
 
 if __name__ == '__main__':
     unittest.main()
