@@ -32,6 +32,8 @@ What users of Packwright get in each release.
 
 ### Fixed
 
+- A mistake in the content no longer leaves a half-written economy.
+- Override files that a pack or flavour drops are removed from its game folders.
 - `check` reports a lock file that no longer matches a pin or a category of the mod list.
 - `package` refuses to build when `check` finds a problem.
 - `check` reports a pin the lock file does not record, so a lock with pinned mods must be made again.

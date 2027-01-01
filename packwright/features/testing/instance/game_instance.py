@@ -1,6 +1,6 @@
 import json
 import shutil
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -8,6 +8,7 @@ from packwright.core.errors import InstanceRunningError, MissingJarError
 
 if TYPE_CHECKING:
     from packwright.features.testing.instance.instance_layout import InstanceLayout
+from packwright.features.testing.instance.copy_managed import copy_managed
 from packwright.features.testing.instance.processes import dedicated_servers, java_processes_in, list_processes
 
 
@@ -56,8 +57,8 @@ class GameInstance:
             shutil.copy(jar, self.mods_dir / jar.name)
         return len(list(self.mods_dir.glob('*.jar')))
 
-    def install_overrides(self) -> None:
+    def install_overrides(self, sources: Sequence[Path] | None = None) -> None:
         """Copy the pack's configs, scripts and quests over the instance."""
         self.ensure_stopped()
         target = self.layout.client_game_dir if self.side == 'client' else self.layout.server_dir
-        shutil.copytree(self.layout.overrides, target, dirs_exist_ok=True)
+        copy_managed(sources if sources is not None else [self.layout.overrides], target)

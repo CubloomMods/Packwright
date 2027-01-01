@@ -88,8 +88,7 @@ class FlavourRun:
         client.install_mods()
         self._drop_older_copies(client.mods_dir, built)
         overrides = [self.pack.path(self.pack.overrides)] if self.pack else []
-        for source in (*overrides, *self.flavour.overrides):
-            shutil.copytree(source, client.layout.client_game_dir, dirs_exist_ok=True)
+        client.install_overrides([*overrides, *self.flavour.overrides])
         return len(list(client.mods_dir.glob('*.jar')))
 
     def _lock(self, refresh: bool) -> None:
