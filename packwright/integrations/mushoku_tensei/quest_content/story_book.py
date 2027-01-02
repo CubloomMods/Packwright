@@ -19,16 +19,21 @@ from packwright.integrations.mushoku_tensei.quest_content.story_chapter import S
 
 @dataclass(frozen=True)
 class StoryBook:
-    """`book.json` and one file per chapter under `chapters/`."""
+    """`book.json`, one file per chapter under `chapters/` and, in `places.json`, what to call each place."""
 
     # The sidebar headings by group.
     groups: Mapping[str, str]
     # The chapters in the order of the sidebar.
     chapters: tuple[StoryChapter, ...]
+    # The title of the task for each biome and structure, by id: the quest mod would show the id itself.
+    places: Mapping[str, str]
 
     @staticmethod
     def load(folder: Path) -> StoryBook:
-        """Reads the book in `folder`. Raises ContentError on a missing part or a repeated quest key."""
+        """Reads the book in `folder`.
+
+        Raises ContentError on a missing part, a repeated quest key or a biome or structure without a title.
+        """
         book = _read(folder / 'book.json')
         try:
             boosts = book['boosts']
@@ -37,18 +42,31 @@ class StoryBook:
                 _chapter(folder, listed, style, book['layout']['perRow'], book['layout']['gap'])
                 for listed in book['chapters']
             )
-            found = StoryBook(book['groups'], chapters)
+            names = folder / 'places.json'
+            found = StoryBook(book['groups'], chapters, _read(names) if names.is_file() else {})
         except KeyError as error:
             raise ContentError(f'{folder}: a quest file lacks {error}') from error
         keys = Counter(entry.key for _, entry in found.entries())
         repeated = sorted(key for key, count in keys.items() if count > 1)
         if repeated:
             raise ContentError(f'quest keys used twice: {repeated}')
+        unnamed = sorted({place for _, _, place in found.place_tasks()} - set(found.places))
+        if unnamed:
+            raise ContentError(f'places.json has no title for: {unnamed}')
         return found
 
     def entries(self) -> list[tuple[str, Entry]]:
         """Every quest with the chapter it is in."""
         return [(chapter.key, entry) for chapter in self.chapters for entry in chapter.entries]
+
+    def place_tasks(self) -> list[tuple[str, str, str]]:
+        """Each quest that a biome or a structure completes: its chapter, its key and the place's id."""
+        return [
+            (chapter, entry.key, str(entry.check[word]))
+            for chapter, entry in self.entries()
+            for word in ('place', 'biome')
+            if word in entry.check
+        ]
 
     def watched_rewards(self) -> tuple[Reward, ...]:
         """One Equivalent Access reward for every quest Minecraft cannot check by itself."""
@@ -88,9 +106,16 @@ class StoryBook:
             if isinstance(reward, Boost)
         ]
 
-    def reward_names(self) -> str:
-        """The translation file naming each boost: the quest mod ignores a name written on the reward itself."""
+    def names(self) -> str:
+        """The translation file naming each boost and each place task.
+
+        The quest mod ignores a name written on a reward, and would call a place task by the place's id.
+        """
         lines = [f'\treward.{code}.title: {q(reward.title())}' for code, reward in self.boosts()]
+        lines += [
+            f'\ttask.{hid(f"task:{chapter}:{key}:0")}.title: {q(self.places[place])}'
+            for chapter, key, place in self.place_tasks()
+        ]
         return '{\n' + '\n'.join(lines) + '\n}\n'
 
     def unknown_ids(self, items: set[str], creatures: set[str], places: set[str]) -> list[str]:

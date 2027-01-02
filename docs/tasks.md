@@ -14,3 +14,4 @@ Every task of Packwright, its status and its pull requests. An ID is never reuse
 | [0008](tasks/0008.md) | Short spell text for the skill panel | Done | [#9](https://github.com/CubloomMods/Packwright/pull/9) |
 | [0009](tasks/0009.md) | Price forged gear by what it took | Done | [#9](https://github.com/CubloomMods/Packwright/pull/9) |
 | [0010](tasks/0010.md) | Flavours of a development pack | Done | [#9](https://github.com/CubloomMods/Packwright/pull/9) |
+| [0011](tasks/0011.md) | Readable titles for place quests | In review | [#9](https://github.com/CubloomMods/Packwright/pull/9) |

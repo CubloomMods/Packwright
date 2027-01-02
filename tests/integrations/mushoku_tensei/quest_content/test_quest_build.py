@@ -37,6 +37,10 @@ class QuestBuildTests(unittest.TestCase):
         chapter = {'title': 'One', 'icon': 'm:book', 'quests': [quest]}
         self.write('content/quests/chapters/one.json', json.dumps(chapter))
 
+    def named(self) -> None:
+        """A title for the place the book names."""
+        self.write('content/quests/places.json', json.dumps({'steadings:hall': 'Find the hall'}))
+
     def dumps(self) -> None:
         """What the game has: one item and one place of the pack's own."""
         self.write('data/all_items.json', json.dumps({'items': ['m:book']}))
@@ -53,6 +57,7 @@ class QuestBuildTests(unittest.TestCase):
     def test_build_quests_knows_the_packs_own_places(self) -> None:
         self.dumps()
         self.book({'place': 'steadings:hall'})
+        self.named()
         build_quests(self.config)
 
     def test_build_quests_refuses_an_id_the_game_lacks(self) -> None:

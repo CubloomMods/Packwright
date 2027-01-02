@@ -21,7 +21,7 @@ def build_quests(config: PackConfig) -> str:
     FtbQuestsWriter(quest_dir, art_dir, dict(book.groups)).write(book.chapters)
     names = quest_dir / 'lang' / 'en_us.snbt'
     names.parent.mkdir(parents=True, exist_ok=True)
-    names.write_text(book.reward_names(), encoding='utf-8', newline='\n')
+    names.write_text(book.names(), encoding='utf-8', newline='\n')
     return f'{len(book.entries())} quests in {len(book.chapters)} chapters'
 
 
