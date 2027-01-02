@@ -19,8 +19,9 @@ The full list for this tool is the [Python tool profile](ai/standards/profiles/p
 | Review a change | [Review](ai/standards/generic/review.md) |
 | Answer the owner | [Answers](ai/standards/generic/answers.md) |
 | Write docs or the changelog | [Documentation](ai/standards/generic/documentation.md) |
+| Add or change a rule | [Writing rules](ai/standards/generic/writing-rules.md) |
 
 ## This project
 
 - [Project rules](ai/project/rules.md).
-- [Development](docs/development.md), [Tasks](docs/tasks.md).
+- [Architecture](docs/architecture.md), [Development](docs/development.md), [Tasks](docs/tasks.md).

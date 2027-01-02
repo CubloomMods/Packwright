@@ -8,6 +8,8 @@ It can tell that a comment exists, not that it makes sense. A reviewer does that
 import argparse
 import ast
 import io
+import os
+import subprocess
 import sys
 import tokenize
 from pathlib import Path
@@ -20,12 +22,27 @@ FIXTURES = {"setUp", "tearDown", "setUpClass", "tearDownClass"}
 FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
 
 
+def python_files(repo: Path) -> list[Path]:
+    """Use Git's ignore rules in a checkout, including linked worktrees."""
+    if not (repo / ".git").exists():
+        return sorted(repo.rglob("*.py"))
+    result = subprocess.run(
+        ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z", "--", "*.py"],
+        cwd=repo, stdout=subprocess.PIPE, check=True,
+    )
+    return sorted(repo / os.fsdecode(name) for name in result.stdout.split(b"\0") if name)
+
+
 def sources(repo: Path) -> list[Path]:
     """The project's own Python files: no dot folders and no generated folder at the root."""
     found = []
-    for path in sorted(repo.rglob("*.py")):
+    for path in python_files(repo):
         parts = path.relative_to(repo).parts
-        if parts[0] not in SKIPPED and parts[:2] != ("gradle", "standards") and not any(part.startswith(".") or part == "__pycache__" for part in parts):
+        if parts[0] in SKIPPED or parts[:2] == ("gradle", "standards"):
+            continue
+        if any(part.startswith(".") or part == "__pycache__" for part in parts):
+            continue
+        if path.is_file():
             found.append(path)
     return found
 
