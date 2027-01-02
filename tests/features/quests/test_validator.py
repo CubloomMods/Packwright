@@ -2,7 +2,7 @@ import unittest
 
 from packwright.features.quests.validate import Problems, QuestValidator
 from packwright.integrations.equivalent_access.equivalent_access_reward_check import EquivalentAccessRewardCheck
-from packwright.integrations.equivalent_access.rewards import Compass, Deed, Sigil
+from packwright.integrations.equivalent_access.rewards import Compass, Keepsake, Sigil
 from packwright.integrations.mushoku_tensei.spell_reward_check import SpellRewardCheck
 from packwright.integrations.mushoku_tensei.teach import Teach
 from tests.features.quests.fake_chapter import GENERATORS, FakeChapter, M, small_registry
@@ -54,9 +54,9 @@ class ValidatorTests(unittest.TestCase):
         self.assertEqual(validate([quest(rewards=[Sigil('mushoku_tensei:goblin')])]), [])
         self.assertEqual(len(validate([quest(rewards=[Sigil('mushoku_tensei:orsted')])])), 1)
 
-    def test_deed_must_name_a_real_generator(self) -> None:
-        self.assertEqual(validate([quest(rewards=[Deed('workshop')])]), [])
-        self.assertEqual(len(validate([quest(rewards=[Deed('nonsense')])])), 1)
+    def test_keepsake_must_name_a_real_generator(self) -> None:
+        self.assertEqual(validate([quest(rewards=[Keepsake('workshop')])]), [])
+        self.assertEqual(len(validate([quest(rewards=[Keepsake('nonsense')])])), 1)
 
     def test_compass_target_structure_or_tag(self) -> None:
         self.assertEqual(

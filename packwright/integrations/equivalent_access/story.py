@@ -1,13 +1,13 @@
-"""One Estate holding."""
+"""One Chronicle story."""
 
 from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
-class Holding:
-    """What a holding costs and yields, and how its page looks."""
+class Story:
+    """What a story costs and yields, and how its page looks."""
 
-    # What owned holdings and deeds are saved under.
+    # What owned stories and keepsakes are saved under.
     id: str
     # About 16 letters fit the page.
     name: str

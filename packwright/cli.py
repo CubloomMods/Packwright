@@ -7,17 +7,21 @@ from pathlib import Path
 
 from packwright import __version__
 from packwright.core.constants.curseforge import SAMPLE_MODS
-from packwright.core.errors import PackwrightError
+from packwright.core.errors import ConfigError, PackwrightError
+from packwright.features.devpack.devpack import Devpack
 from packwright.features.pack.check import run_checks
 from packwright.features.pack.fetch import fetch_all
 from packwright.features.pack.inventory import write_inventory
 from packwright.features.pack.lock_builder import LockBuilder
 from packwright.features.pack.packager import Packager
 from packwright.features.pack.pin_updater import PinUpdater
+from packwright.flavour_run import build_devpack, run_devpack
 from packwright.integrations.curseforge import CurseForgeDownloads, CurseForgeProjects
 from packwright.integrations.git import GitRemote
 from packwright.landmarks_cli import add_parser as add_landmarks_parser
 from packwright.landmarks_cli import run_landmarks
+from packwright.pack_build import run_build
+from packwright.play import run_play
 from packwright.shared.pack_config import PackConfig
 
 SAMPLE_CONFIG = {
@@ -82,6 +86,11 @@ def run(argv: list[str] | None = None) -> int:
     update.add_argument(
         '--force', action='store_true', help='move even if the branch does not contain the recorded commit'
     )
+    sub.add_parser('build', help='write the generated files of the pack from its content/ folder')
+    play = sub.add_parser('play', help='build, copy into the test client and open the game')
+    play.add_argument('flavour', nargs='?', help='a flavour of a devpack, instead of the pack itself')
+    play.add_argument('--with', dest='projects', nargs='+', default=[], help='more of your own mods to build and add')
+    play.add_argument('--refresh', action='store_true', help='pick the newest versions of a flavour again')
     add_landmarks_parser(sub)
     args = parser.parse_args(argv)
 
@@ -107,7 +116,20 @@ def run(argv: list[str] | None = None) -> int:
         print(f'  {python} -m pip install --force-reinstall --no-deps "packwright @ git+{url}@{new}"')
         return 0
 
+    # A folder with a devpack and no packwright.json is a mod's repository: build and play mean its devpack.
+    mod_repository = not (Path(args.root) / 'packwright.json').is_file() and Devpack.exists(args.root)
+    if args.command == 'play' and (args.flavour or mod_repository):
+        return run_devpack(args.root, args.flavour, args.projects, args.refresh)
+    if args.command == 'build' and mod_repository:
+        return build_devpack(args.root)
+    if args.command == 'play' and (args.projects or args.refresh):
+        raise ConfigError('name a flavour to use --with or --refresh')
+
     config = PackConfig.load(args.root)
+    if args.command == 'build':
+        return run_build(config)
+    if args.command == 'play':
+        return run_play(config)
     if args.command == 'landmarks':
         return run_landmarks(config, args)
     if args.command == 'resolve':

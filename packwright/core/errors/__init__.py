@@ -2,6 +2,7 @@
 
 from packwright.core.errors.ambiguous_jar_error import AmbiguousJarError
 from packwright.core.errors.config_error import ConfigError
+from packwright.core.errors.devpack_error import DevpackError
 from packwright.core.errors.instance_running_error import InstanceRunningError
 from packwright.core.errors.invalid_data_error import InvalidDataError
 from packwright.core.errors.missing_jar_error import MissingJarError
@@ -14,6 +15,7 @@ from packwright.core.errors.stale_registry_error import StaleRegistryError
 __all__ = [
     'AmbiguousJarError',
     'ConfigError',
+    'DevpackError',
     'InstanceRunningError',
     'InvalidDataError',
     'MissingJarError',

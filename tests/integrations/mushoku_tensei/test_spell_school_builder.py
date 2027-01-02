@@ -46,7 +46,7 @@ class SpellSchoolBuilderTests(unittest.TestCase):
         skill = water()['ranks'][0]['skills'][0]
         self.assertEqual(skill['commands'], ['execute as %player% run mineshoku magic spell give a:splash'])
         self.assertEqual(skill['verify'][0]['of'], ['a:splash'])
-        self.assertEqual((skill['price'], skill['note']), (100, 'Mana 10'))
+        self.assertEqual((skill['price'], skill['note']), (100, '10 mana'))
 
     def test_more_ranks_than_the_mod_draws_are_refused(self) -> None:
         """An eighth rank is named in the error instead of running out of colours."""

@@ -18,9 +18,9 @@ def knowledge_scroll(knowledge_set: str) -> tuple:
     return 'equivalent_access:knowledge_scroll', 'equivalent_access:set', knowledge_set
 
 
-def generator_deed(generator: str) -> tuple:
+def generator_keepsake(generator: str) -> tuple:
     """The item that grants one free generator when used."""
-    return 'equivalent_access:generator_deed', 'equivalent_access:generator', generator
+    return 'equivalent_access:keepsake', 'equivalent_access:story', generator
 
 
 def surveyor_compass(target: str) -> tuple:
